@@ -1,0 +1,64 @@
+{
+  "manifest_version": 3,
+  "name": "Support AI Agent Copilot",
+  "version": "1.0.0",
+  "minimum_chrome_version": "114",
+  "description": "Live support agent sidepanel copilot: extracts active chat context, optimizes SKU/bundle recommendations, and surfaces SOP answers.",
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "activeTab",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://*.freshchat.com/*",
+    "https://*.zendesk.com/*",
+    "https://*.chatwoot.com/*",
+    "http://localhost:3000/*",
+    "http://localhost:3002/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.freshchat.com/*",
+        "https://*.zendesk.com/*",
+        "https://*.chatwoot.com/*",
+        "http://localhost:3000/*",
+        "http://localhost:3002/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://*.freshchat.com/*"
+      ],
+      "js": [
+        "interceptor.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    }
+  ],
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "Support AI Agent Copilot",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

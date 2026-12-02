@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support AI Agent Copilot</title>
+<style>
+/* ================================================================
+   SIDE PANEL v2 — "Mission Control" for IS Agents
+
+   Design: Industrial precision dashboard. Dense, scannable,
+   priority-ordered. Every pixel earns its place.
+
+   Typography: JetBrains Mono for data, system UI for labels.
+   Color system: Severity-based (green/yellow/red/blue) + brand orange.
+   Layout: Sticky header, scrollable content, fixed-width cards.
+   ================================================================ */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Core palette */
+  --bg-0: #08080c;
+  --bg-1: #0e0e14;
+  --bg-2: #15151e;
+  --bg-3: #1c1c28;
+  --bg-4: #242432;
+  --border: #2a2a3a;
+  --border-subtle: #1e1e2c;
+
+  /* Text hierarchy */
+  --t1: #f0f0f4;
+  --t2: #a0a0b8;
+  --t3: #8888a0;
+  --t4: #55556a;
+
+  /* Brand */
+  --orange: #FF6B35;
+  --orange-dim: rgba(255, 107, 53, 0.12);
+  --orange-glow: rgba(255, 107, 53, 0.25);
+
+  /* Severity system */
+  --green: #22c55e;
+  --green-dim: rgba(34, 197, 94, 0.10);
+  --green-border: rgba(34, 197, 94, 0.30);
+  --yellow: #eab308;
+  --yellow-dim: rgba(234, 179, 8, 0.10);
+  --yellow-border: rgba(234, 179, 8, 0.30);
+  --red: #ef4444;
+  --red-dim: rgba(239, 68, 68, 0.10);
+  --red-border: rgba(239, 68, 68, 0.30);
+  --blue: #3b82f6;
+  --blue-dim: rgba(59, 130, 246, 0.10);
+  --blue-border: rgba(59, 130, 246, 0.30);
+
+  /* Typography */
+  /* System-only: extension UI must not wait on a font CDN on slow/offline links. */
+  --font-data: 'Cascadia Code', 'SF Mono', Consolas, monospace;
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --radius: 4px;
+  --radius-lg: 6px;
+}
+
+html, body {
+  height: 100%;
+  min-width: 380px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--bg-0);
+  color: var(--t1);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Adapt to wider panels */
+@media (min-width: 500px) {
+  html, body { font-size: 13.5px; }
+  .card-name { font-size: 12px; }
+  .sec-label { font-size: 9px; }
+  .msg { font-size: 11px; }
+}
+@media (min-width: 700px) {
+  html, body { font-size: 14px; }
+  .card-name { font-size: 13px; }
+  .totals-price { font-size: 22px; }
+}
+
+/* Tooltips */
+[data-tooltip] {
+  position: relative;
+}
+[data-tooltip]:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-4);
+  color: var(--t1);
+  font: 400 10px/1.3 var(--font-ui);
+  padding: 4px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  z-index: 100;
+  pointer-events: none;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+
+/* ================================================================
+   HEADER — Sticky top bar with status
+   ================================================================ */
+
+.hdr {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+
+.hdr-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hdr-logo {
+  width: 18px;
+  height: 18px;
+  background: var(--green);
+  border-radius: 3px;
+  display: grid;
+  place-items: center;
+  font: 700 9px/1 var(--font-data);
+  color: #fff;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.25);
+}
+
+.hdr-title {
+  font: 600 11px/1 var(--font-data);
+  color: var(--t2);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--t4);
+  transition: all 0.3s;
+}
+.status-dot.connected {
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+}
+
+/* ================================================================
+   CONTEXT BAR — Customer + conversation info
+   ================================================================ */
+
+.ctx {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ctx-name {
+  font: 600 12px/1.2 var(--font-ui);
+  color: var(--t1);
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ctx-id {
+  font: 400 9px/1 var(--font-data);
+  color: var(--t4);
+  margin-top: 1px;
+}
+
+.ctx-mode {
+  font: 600 8px/1 var(--font-data);
+  padding: 2px 5px;
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+.ctx-mode.reply { background: var(--green-dim); color: var(--green); }
+.ctx-mode.private-note { background: var(--yellow-dim); color: var(--yellow); }
+
+/* ================================================================
+   CONTROLS — City + actions
+   ================================================================ */
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.ctrl-select {
+  flex: 0 0 auto;
+  width: 80px;
+  background: var(--bg-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--t2);
+  padding: 4px 6px;
+  font: 500 10px/1 var(--font-data);
+}
+.ctrl-select:focus { outline: none; border-color: var(--orange); }
+
+.ctrl-btn {
+  flex: 1;
+  padding: 5px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-3);
+  color: var(--t2);
+  font: 600 10px/1 var(--font-ui);
+  cursor: pointer;
+  transition: all 0.12s;
+  text-align: center;
+}
+.ctrl-btn:hover { background: var(--bg-4); color: var(--t1); }
+.ctrl-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.ctrl-btn-primary {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #fff;
+}
+.ctrl-btn-primary:hover { opacity: 0.9; }
+
+/* ================================================================
+   LOADING STATE
+   ================================================================ */
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 10px;
+  color: var(--t3);
+  font-size: 11px;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--border);
+  border-top-color: var(--orange);
+  border-radius: 50%;
+  animation: spin 0.5s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ================================================================
+   ALERT BANNER — Warnings at top of results
+   ================================================================ */
+
+.alert {
+  padding: 6px 10px;
+  font-size: 11px;
+  line-height: 1.3;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.alert-icon {
+  flex: 0 0 auto;
+  font-size: 12px;
+  margin-top: 1px;
+}
+
+.alert-text { flex: 1; }
+.alert-text strong { font-weight: 600; }
+
+.alert--green { background: var(--green-dim); color: var(--green); border-left: 2px solid var(--green); }
+/* Red = DPMO-critical. Bigger + bolder than the 11px base so mismatches
+   don't whisper next to the BOOK THESE banner (audit 2026-06-12 §4). */
+.alert--red {
+  background: var(--red-dim);
+  color: var(--red);
+  border-left: 3px solid var(--red);
+  font-size: 12px;
+  font-weight: 600;
+}
+.alert--yellow { background: var(--yellow-dim); color: var(--yellow); border-left: 2px solid var(--yellow); }
+.alert--blue { background: var(--blue-dim); color: var(--blue); border-left: 2px solid var(--blue); }
+
+/* ================================================================
+   CRITICAL STRIP — sticky aggregate of active warnings.
+   Pinned below the controls while the panel scrolls, so a
+   demographics/OMS/CRM mismatch stays on screen at the moment the
+   agent acts. Acknowledge logs a warning_ack event (interception
+   measurement) — it never blocks the workflow.
+   ================================================================ */
+.crit-strip {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #3b1212;
+  border-top: 1px solid var(--red);
+  border-bottom: 2px solid var(--red);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  color: #fca5a5;
+  cursor: pointer;
+}
+.crit-strip.acked {
+  background: var(--bg-2);
+  border-top-color: var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--t3);
+  font-weight: 600;
+}
+.crit-strip .crit-text { flex: 1; line-height: 1.3; }
+.crit-strip .crit-ack-btn {
+  flex: 0 0 auto;
+  background: var(--red);
+  border: none;
+  border-radius: 5px;
+  color: #fff;
+  font-family: var(--font-data);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  padding: 6px 10px;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+@keyframes critPulse {
+  0%, 100% { background: #3b1212; }
+  50% { background: #5c1a1a; }
+}
+.crit-strip.crit-live { animation: critPulse 1.1s ease-in-out 2; }
+
+/* ================================================================
+   TOTALS BAR — Price + savings + copy button
+   ================================================================ */
+
+.totals {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.totals-price {
+  font: 700 18px/1 var(--font-data);
+  color: var(--t1);
+}
+
+.totals-savings {
+  font: 600 10px/1 var(--font-data);
+  color: var(--green);
+  margin-top: 2px;
+}
+
+.totals-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-3);
+  color: var(--t2);
+  font: 600 9px/1 var(--font-data);
+  cursor: pointer;
+  transition: all 0.12s;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.copy-btn:hover { background: var(--bg-4); color: var(--t1); border-color: var(--orange); }
+.copy-btn.copied { background: var(--green-dim); color: var(--green); border-color: var(--green-border); }
+
+/* ================================================================
+   SECTIONS — Collapsible content areas
+   ================================================================ */
+
+.sec {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px;
+  user-select: none;
+}
+
+.sec-label {
+  font: 700 8px/1 var(--font-data);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--t3);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.sec-badge {
+  font: 600 9px/1 var(--font-data);
+  padding: 1px 5px;
+  border-radius: 2px;
+  min-width: 16px;
+  text-align: center;
+}
+.badge-green { background: var(--green-dim); color: var(--green); }
+.badge-yellow { background: var(--yellow-dim); color: var(--yellow); }
+.badge-red { background: var(--red-dim); color: var(--red); }
+.badge-blue { background: var(--blue-dim); color: var(--blue); }
+.badge-orange { background: var(--orange-dim); color: var(--orange); }
+
+.sec-body {
+  padding: 2px 10px 6px;
+}
+/* All sections always visible — agents scroll, don't collapse */
+
+/* ================================================================
+   CARDS — Test/package items
+   ================================================================ */
+
+.card {
+  background: var(--bg-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 5px 8px;
+  margin-bottom: 3px;
+  transition: border-color 0.12s;
+}
+.card:hover { border-color: var(--border); }
+
+.card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.card-name {
+  font: 500 11px/1.2 var(--font-ui);
+  color: var(--t1);
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-price {
+  font: 600 11px/1 var(--font-data);
+  color: var(--green);
+  flex: 0 0 auto;
+}
+
+.card-meta {
+  font: 400 9px/1.2 var(--font-data);
+  color: var(--t3);
+  margin-top: 2px;
+}
+
+.card-tags {
+  display: flex;
+  gap: 3px;
+  margin-top: 3px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  font: 500 8px/1 var(--font-data);
+  padding: 1px 4px;
+  border-radius: 2px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.tag-pkg { background: var(--blue-dim); color: var(--blue); }
+.tag-test { background: var(--bg-4); color: var(--t3); }
+.tag-bonus { background: var(--yellow-dim); color: var(--yellow); }
+
+/* Card variants */
+.card--green { border-left: 2px solid var(--green); }
+.card--yellow { border-left: 2px solid var(--yellow); }
+.card--red { border-left: 2px solid var(--red); }
+.card--blue { border-left: 2px solid var(--blue); }
+
+/* ================================================================
+   QUALITY METRICS — Compact chip row
+   ================================================================ */
+
+.metrics {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 4px 10px 6px;
+}
+
+.metric {
+  font: 500 9px/1 var(--font-data);
+  padding: 2px 5px;
+  border-radius: 2px;
+  background: var(--bg-3);
+  color: var(--t2);
+}
+
+/* ================================================================
+   OUTCOME TAGGING
+   ================================================================ */
+
+.outcome-row {
+  display: flex;
+  gap: 3px;
+}
+
+.outcome-btn {
+  flex: 1;
+  padding: 6px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-3);
+  color: var(--t2);
+  font: 600 10px/1 var(--font-ui);
+  cursor: pointer;
+  transition: all 0.12s;
+  text-align: center;
+}
+.outcome-btn:hover { background: var(--bg-4); }
+.outcome-btn[data-outcome="booked"]:hover,
+.outcome-btn.active[data-outcome="booked"] {
+  background: var(--green-dim);
+  color: var(--green);
+  border-color: var(--green-border);
+}
+.outcome-btn[data-outcome="not_booked"]:hover,
+.outcome-btn.active[data-outcome="not_booked"] {
+  background: var(--red-dim);
+  color: var(--red);
+  border-color: var(--red-border);
+}
+
+.outcome-reason {
+  margin-top: 4px;
+}
+
+.outcome-select {
+  width: 100%;
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--t1);
+  padding: 4px 6px;
+  font: 400 10px/1.2 var(--font-ui);
+  margin-bottom: 4px;
+}
+.outcome-select:focus { outline: none; border-color: var(--orange); }
+
+.outcome-confirm {
+  font: 500 10px/1 var(--font-data);
+  color: var(--green);
+  padding: 4px 0;
+  text-align: center;
+}
+
+/* ================================================================
+   MESSAGES PREVIEW
+   ================================================================ */
+
+.msg-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.msg {
+  padding: 3px 7px;
+  margin-bottom: 2px;
+  border-radius: 3px;
+  font: 400 10px/1.3 var(--font-ui);
+  color: var(--t2);
+}
+.msg.agent {
+  background: var(--orange-dim);
+  border-left: 2px solid var(--orange);
+}
+.msg.customer {
+  background: var(--blue-dim);
+  border-left: 2px solid var(--blue);
+}
+
+/* ================================================================
+   PROPERTIES GRID
+   ================================================================ */
+
+.props-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1px 6px;
+  font-size: 10px;
+}
+.prop-label { color: var(--t3); font-family: var(--font-data); white-space: nowrap; }
+.prop-value { color: var(--t1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ================================================================
+   EMPTY STATE
+   ================================================================ */
+
+.empty-state {
+  text-align: center;
+  padding: 40px 16px;
+}
+
+.empty-state .es-icon {
+  width: 36px;
+  height: 36px;
+  margin: 0 auto 12px;
+  background: var(--bg-3);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+}
+
+.empty-state .es-title {
+  font: 600 12px/1.3 var(--font-ui);
+  color: var(--t2);
+  margin-bottom: 4px;
+}
+
+.empty-state .es-sub {
+  font: 400 10px/1.4 var(--font-ui);
+  color: var(--t4);
+  max-width: 220px;
+  margin: 0 auto;
+}
+
+/* ================================================================
+   SCROLLBAR
+   ================================================================ */
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--t4); }
+
+/* ================================================================
+   UTILITY
+   ================================================================ */
+
+.hidden { display: none !important; }
+
+/* Animate section open/close */
+.sec-body {
+  animation: fadeIn 0.15s ease-out;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     0. UPDATE BANNER — non-blocking. Sits above the header,
+     warns of a newer version. UI stays usable. Agent can
+     dismiss for the current latest-version (re-shows when
+     an even newer version ships). 2026-04-28 — replaced the
+     fullscreen blocker that broke trust with the team.
+     ═══════════════════════════════════════════════ -->
+<div id="updateBanner" style="display:none;background:var(--yellow-dim);border-bottom:1px solid var(--yellow-border);padding:8px 12px;font-family:var(--font-ui);font-size:12px;color:var(--t1);align-items:center;gap:10px;">
+  <span style="font-size:14px;flex:0 0 auto;">&#x1F504;</span>
+  <div style="flex:1;line-height:1.4;">
+    <strong style="color:var(--yellow);font-family:var(--font-data);font-size:10px;letter-spacing:0.6px;text-transform:uppercase;">Update available</strong>
+    <span style="color:var(--t2);font-family:var(--font-data);font-size:10px;margin-left:6px;">v<span id="nudgeYourVersion">—</span> &rarr; v<span id="nudgeLatestVersion" style="color:var(--green);">—</span></span>
+    <div style="color:var(--t2);font-size:11px;margin-top:2px;">Open <code style="background:var(--bg-3);padding:0 4px;border-radius:3px;color:var(--orange);font-size:10px;">chrome://extensions</code> &rarr; reload <strong>Support AI Agent Copilot</strong>. UI keeps working until then.</div>
+  </div>
+  <button id="nudgeDismiss" title="Hide for this version. Re-shows if an even newer version ships." style="background:transparent;border:none;cursor:pointer;color:var(--t3);font-size:16px;line-height:1;padding:2px 6px;flex:0 0 auto;">&times;</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     0b. SIGN-IN BANNER — Task #10. Shown when the agent has no
+     app.example.org session. Without sign-in the server 401s
+     /conversation and the pipeline silently degrades (the infinite
+     PROCESSING bug). Persistent until auth succeeds; recheck poll
+     in sidepanel.js auto-hides it once the agent signs in.
+     ═══════════════════════════════════════════════ -->
+<div id="signinBanner" style="display:none;background:var(--red-dim);border-bottom:1px solid var(--red-border);padding:8px 12px;font-family:var(--font-ui);font-size:12px;color:var(--t1);align-items:center;gap:10px;">
+  <span style="font-size:14px;flex:0 0 auto;">&#x1F510;</span>
+  <div style="flex:1;line-height:1.4;">
+    <strong style="color:var(--red);font-family:var(--font-data);font-size:10px;letter-spacing:0.6px;text-transform:uppercase;">Sign in required</strong>
+    <div style="color:var(--t2);font-size:11px;margin-top:2px;">Copilot can&rsquo;t read conversations until you sign in with your <strong>@ops.example.org</strong> account. Sign in once &mdash; it lasts 7 days.</div>
+  </div>
+  <a id="signinOpenBtn" href="http://localhost:3002" target="_blank" rel="noopener" style="flex:0 0 auto;background:var(--red);color:#fff;text-decoration:none;border-radius:5px;padding:7px 10px;font-family:var(--font-data);font-size:10px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;">Sign in</a>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     1. HEADER
+     ═══════════════════════════════════════════════ -->
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="hdr-logo">ORG</div>
+    <span class="hdr-title">Agent Copilot</span>
+    <span id="hdrVersion" title="Extension version" style="font-family:var(--font-data);font-size:9px;color:var(--t4);margin-left:6px;letter-spacing:0.5px;"></span>
+  </div>
+  <div class="status-dot" id="statusDot" title="Disconnected"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     2. CONTEXT BAR — Customer name
+     ═══════════════════════════════════════════════ -->
+<div class="ctx" id="contextBar">
+  <div>
+    <div class="ctx-name" id="customerName">No conversation</div>
+    <div class="ctx-id" id="convId">&mdash;</div>
+  </div>
+  <span class="ctx-mode reply" id="replyMode">Reply</span>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     3. CONTROLS — Refresh, Optimize, City
+     ═══════════════════════════════════════════════ -->
+<div class="controls" style="justify-content:space-between;gap:6px;">
+  <button id="btnOptimize" style="flex:1;background:var(--orange);border:none;border-radius:6px;cursor:pointer;color:#fff;font-family:var(--font-data);font-size:13px;font-weight:700;padding:10px 16px;letter-spacing:0.5px;text-transform:uppercase;transition:opacity 0.15s,transform 0.1s;" title="Re-run extraction + optimization for this conversation">&#x21BB; RE-RUN</button>
+  <select class="ctrl-select" id="citySelect" style="width:70px;font-size:13px;padding:6px 8px;" title="Select customer's city — prices and availability change per city">
+    <option value="BLR">BLR</option>
+    <option value="DEL">DEL</option>
+    <option value="NOA">NOA</option>
+    <option value="MUM">MUM</option>
+    <option value="HYD">HYD</option>
+  </select>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     3b. CRITICAL STRIP — sticky warning aggregate (audit §4).
+     Demographic mismatches, OMS booking diffs and CRM check
+     failures surface here and stay pinned while scrolling.
+     Click body → scroll to the warning. ACK → warning_ack event.
+     ═══════════════════════════════════════════════ -->
+<div class="crit-strip" id="critStrip">
+  <span style="flex:0 0 auto;font-size:14px;">&#x26D4;</span>
+  <span class="crit-text" id="critText"></span>
+  <button class="crit-ack-btn" id="critAckBtn" title="Mark these warnings as seen. Logged for interception measurement. New warnings re-arm the strip.">Acknowledge</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     LOADING
+     ═══════════════════════════════════════════════ -->
+<div class="loading" id="loading" style="display: none;">
+  <div class="spinner"></div>
+  <span>Processing...</span>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     4. PATIENT TABS — multi-patient tab bar
+     ═══════════════════════════════════════════════ -->
+<div id="patientTabsSection" style="display:none;">
+  <div id="patientTabsBar" style="display:flex;gap:4px;padding:6px 10px;border-bottom:1px solid var(--border-subtle);"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     5. PATIENT DETAILS — name, age, sex, address
+     ═══════════════════════════════════════════════ -->
+<div id="demographicsSection" style="display: none;">
+  <div id="demographicsBody"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     5b. CUSTOMER-NAMED PACKAGE WARNINGS
+         When the customer asked for a specific package and it has
+         significant bonus tests, prompt the agent to confirm with
+         the customer rather than silently up-selling.
+     ═══════════════════════════════════════════════ -->
+<div id="namedPackageWarningSection" style="display: none;">
+  <div id="namedPackageWarningBody"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     6. MEDIA NUDGE — voice/image detected alert
+     ═══════════════════════════════════════════════ -->
+<div class="sec" id="mediaSection" style="display:none;">
+  <div id="mediaBody"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     7. DETECTED TESTS — what LLM detected
+     ═══════════════════════════════════════════════ -->
+<div id="extractedSection" style="display: none;">
+  <div class="sec">
+    <div class="sec-head" data-target="extractedBody">
+      <span class="sec-label" data-tooltip="Tests automatically extracted from the customer's messages">Detected Tests</span>
+      <span class="sec-badge badge-orange" id="extractedCount">0</span>
+    </div>
+    <div class="sec-body" id="extractedBody"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     7b. AGENT NOTEPAD — manually add tests (voice/image transcription)
+     ═══════════════════════════════════════════════ -->
+<div class="sec" id="notepadSection">
+  <div class="sec-head" data-target="notepadBody">
+    <span class="sec-label" data-tooltip="Type tests heard on call or read from prescription. Multi-patient: prefix line with 'Name:'. Click RE-OPTIMIZE to merge.">Agent Notepad</span>
+    <span class="sec-badge" id="notepadCount" style="background:#fff;color:var(--orange);font-weight:800;font-size:11px;min-width:20px;text-align:center;padding:2px 5px;border-radius:10px;">0</span>
+  </div>
+  <div class="sec-body" id="notepadBody">
+    <textarea id="notepadInput" placeholder="One test per line, or comma-separated.&#10;Multi-patient: prefix with 'Name:' e.g.&#10;Mohan: CBC, LFT&#10;Priya: Vitamin D" style="width:100%;min-height:78px;font-family:var(--font-data);font-size:12px;background:var(--bg-2);color:var(--t1);border:1px solid var(--border);border-radius:4px;padding:8px;resize:vertical;outline:none;line-height:1.5;"></textarea>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+      <button id="btnNotepadOptimize" disabled title="Merge notepad tests into the cart and re-run the optimizer. Notes will stick on later auto-runs until you click CLEAR." style="flex:1;background:var(--orange);border:none;border-radius:4px;cursor:pointer;color:#fff;font-family:var(--font-data);font-size:11px;font-weight:700;padding:7px 12px;letter-spacing:0.4px;text-transform:uppercase;opacity:0.4;transition:opacity 0.15s;">RE-OPTIMIZE WITH NOTES</button>
+      <button id="btnNotepadClear" title="Empty the notepad for this conversation. Cart reverts to LLM-extracted tests on the next auto-run." style="background:var(--bg-3);border:1px solid var(--border);border-radius:4px;cursor:pointer;color:var(--t2);font-family:var(--font-data);font-size:10px;font-weight:600;padding:7px 10px;text-transform:uppercase;">CLEAR</button>
+    </div>
+    <div id="notepadStatus" style="font-size:10px;color:var(--t3);margin-top:5px;line-height:1.4;"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     8. UNRESOLVED TESTS — couldn't match to catalog
+     ═══════════════════════════════════════════════ -->
+<div class="sec" id="unmatchedSection" style="display: none;">
+  <div class="sec-head" data-target="unmatchedBody">
+    <span class="sec-label" data-tooltip="Test names that couldn't be matched to any test in our catalog">Unresolved Tests</span>
+    <span class="sec-badge badge-red" id="unmatchedCount">0</span>
+  </div>
+  <div class="sec-body" id="unmatchedBody"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     9. PATIENT DEMOGRAPHICS + CUSTOMER MESSAGE
+     ═══════════════════════════════════════════════ -->
+<div class="sec" id="customerMessageSection" style="display:none;">
+  <div class="sec-head">
+    <span class="sec-label" data-tooltip="Auto-generated reply for the customer with cart summary, prices and savings — preview below before sending.">Customer Message</span>
+    <button class="copy-btn" id="btnCopyOMS" data-level="combined" title="Send the previewed message into the Freshchat reply box (or copy if Freshchat tab is closed)." style="background:var(--orange);color:#fff;font-family:var(--font-data);font-size:11px;font-weight:600;padding:7px 14px;border-radius:5px;border:none;cursor:pointer;">SEND SUMMARY</button>
+  </div>
+  <div class="sec-body">
+    <div id="patientDemographicsPreview" style="margin-bottom:6px;"></div>
+    <pre id="customerMessagePreview" style="font-family:inherit;font-size:11px;color:var(--t2);white-space:pre-wrap;word-wrap:break-word;background:var(--bg-2);padding:8px;border-radius:4px;border:1px solid var(--border);max-height:200px;overflow-y:auto;"></pre>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     10. OPTIMIZER RESULTS — Book These
+     ═══════════════════════════════════════════════ -->
+<div id="results" style="display: none;">
+
+  <!-- Totals -->
+  <div class="totals" id="totalsBar">
+    <div>
+      <div class="totals-price" id="totalPrice">&mdash;</div>
+      <div class="totals-savings" id="savings"></div>
+    </div>
+  </div>
+
+  <!-- Quality Metrics -->
+  <div class="metrics" id="qualityBody"></div>
+
+  <!-- CHOOSE METHOD — Rule 3: methodology clarification -->
+  <div class="sec" id="methodOptionsSection" style="display: none;">
+    <div class="sec-head" style="padding:8px 10px;background:#8b5cf6;border-radius:6px;margin:6px 8px 2px;cursor:default;">
+      <span class="sec-label" data-tooltip="Customer didn't specify a method. Ask them which one they want, then click to add to cart." style="font-size:12px;letter-spacing:1.5px;color:#fff;">CHOOSE METHOD</span>
+      <span class="sec-badge" id="methodOptionsCount" style="background:#fff;color:#8b5cf6;font-weight:800;font-size:12px;min-width:22px;text-align:center;padding:2px 6px;border-radius:10px;">0</span>
+    </div>
+    <div class="sec-body" id="methodOptionsBody"></div>
+  </div>
+
+  <!-- ACTION: Book These -->
+  <div class="sec" id="selectedSection">
+    <div class="sec-head" data-target="selectedBody" style="padding:8px 10px;background:var(--orange);border-radius:6px;margin:6px 8px 2px;">
+      <span class="sec-label" data-tooltip="Optimized cart — the cheapest combination covering all requested tests" style="font-size:12px;letter-spacing:1.5px;color:#fff;">BOOK THESE</span>
+      <span class="sec-badge" id="selectedCount" style="background:#fff;color:var(--orange);font-weight:800;font-size:12px;min-width:22px;text-align:center;padding:2px 6px;border-radius:10px;">0</span>
+    </div>
+    <div class="sec-body" id="selectedBody"></div>
+  </div>
+
+  <!-- Already Included -->
+  <div class="sec" id="coveredSection" style="display: none;">
+    <div class="sec-head" data-target="coveredBody">
+      <span class="sec-label" data-tooltip="Tests the customer asked for that are already covered by a selected package">Already Included</span>
+      <span class="sec-badge badge-green" id="coveredCount">0</span>
+    </div>
+    <div class="sec-body" id="coveredBody"></div>
+  </div>
+
+  <!-- Not Available -->
+  <div class="sec" id="unavailableSection" style="display: none;">
+    <div class="sec-head" data-target="unavailableBody">
+      <span class="sec-label" data-tooltip="Tests not available in the selected city or currently inactive">Not Available</span>
+      <span class="sec-badge badge-red" id="unavailableCount">0</span>
+    </div>
+    <div class="sec-body" id="unavailableBody"></div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     11. OMS BOOKING VALIDATION
+     ═══════════════════════════════════════════════ -->
+<div class="sec" id="omsValidationSection">
+  <div class="sec-head" data-target="omsValidationBody" style="padding:8px 10px;background:var(--blue);border-radius:6px;margin:6px 8px 2px;">
+    <span class="sec-label" data-tooltip="Cross-checks the booking on OMS against the optimized cart — flags missing or extra items before you confirm." style="font-size:12px;letter-spacing:1.5px;color:#fff;">OMS BOOKING CHECK</span>
+    <button id="btnClearOms" title="Forget the currently captured OMS booking and re-scrape on next OMS visit." style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.4);border-radius:4px;font-size:10px;padding:2px 8px;cursor:pointer;margin-right:6px;">CLEAR</button>
+    <span class="sec-badge" id="omsValidationBadge" style="background:#fff;color:var(--blue);font-weight:800;font-size:12px;min-width:22px;text-align:center;padding:2px 6px;border-radius:10px;">0</span>
+  </div>
+  <div class="sec-body" id="omsValidationBody"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     14. MESSAGES — Customer conversation
+     ═══════════════════════════════════════════════ -->
+<div class="sec" id="messagesSection">
+  <div class="sec-head" data-target="msgBody">
+    <span class="sec-label" data-tooltip="Recent customer messages from this conversation">Messages</span>
+    <span class="sec-badge badge-blue" id="msgCount">0</span>
+  </div>
+  <div class="sec-body msg-list" id="msgBody"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     15. OUTCOME — Booked/Not Booked
+     ═══════════════════════════════════════════════ -->
+<div class="sec" id="outcomeSection">
+  <div class="sec-head" data-target="outcomeBody">
+    <span class="sec-label" data-tooltip="Tag whether this chat led to a booking — helps track conversion rates">Outcome</span>
+  </div>
+  <div class="sec-body" id="outcomeBody">
+    <div class="outcome-row">
+      <button class="outcome-btn" data-outcome="booked" title="Mark this conversation as a confirmed booking. Logs to analytics.">Booked</button>
+      <button class="outcome-btn" data-outcome="not_booked" title="Mark this conversation as not booked — pick a reason below.">Not Booked</button>
+    </div>
+    <div id="outcomeReason" style="display:none;" class="outcome-reason">
+      <select class="outcome-select" id="outcomeReasonSelect" title="Why did the customer not book? Pick the closest reason — feeds conversion analytics.">
+        <option value="">Reason...</option>
+        <option value="price">Price</option>
+        <option value="availability">Availability</option>
+        <option value="convenience">Convenience</option>
+        <option value="not_offered">Not Offered</option>
+        <option value="browsing">Browsing</option>
+        <option value="competitor">Competitor</option>
+        <option value="trust">Trust</option>
+        <option value="other">Other</option>
+      </select>
+      <button class="ctrl-btn ctrl-btn-primary" id="btnSubmitOutcome" title="Save the not-booked reason." style="width:100%;">SUBMIT</button>
+    </div>
+    <div id="outcomeConfirm" style="display:none;" class="outcome-confirm">Logged</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PROPERTIES (hidden by default)
+     ═══════════════════════════════════════════════ -->
+<div class="sec" id="propsSection" style="display: none;">
+  <div class="sec-head" data-target="propsBody">
+    <span class="sec-label" data-tooltip="Custom properties from Freshchat — phone, email, source, etc.">Properties</span>
+  </div>
+  <div class="sec-body props-grid" id="propsBody"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     EMPTY STATE
+     ═══════════════════════════════════════════════ -->
+<div class="empty-state" id="emptyState">
+  <div class="es-icon">&#x1F3AF;</div>
+  <div class="es-title">Open a Freshchat conversation</div>
+  <div class="es-sub">Copilot auto-detects the active chat, extracts tests, and optimizes</div>
+</div>
+
+<!-- All sections always visible — no collapse toggle needed -->
+
+<script src="sidepanel.js"></script>
+</body>
+</html>

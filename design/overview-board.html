@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agent Copilot — Manifest V3 Chrome Sidepanel + Bundle Optimizer — Architecture & Operations Surface</title>
+<style>
+  :root {
+    --bg: #111110;
+    --panel: #191816;
+    --line: #2E2C28;
+    --ink: #F2EFE9;
+    --muted: #A39E93;
+    --accent: #D97757;
+    --ok: #5CA37C;
+    --warn: #E0A84B;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    padding: 36px 44px;
+    width: 1440px;
+    min-height: 900px;
+    font-variant-numeric: tabular-nums;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 24px;
+  }
+  .badge {
+    display: inline-block;
+    font-family: ui-monospace, "JetBrains Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid var(--line);
+    background: var(--panel);
+    padding: 4px 10px;
+    margin-bottom: 10px;
+  }
+  h1 { font-size: 28px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; }
+  .sub { color: var(--muted); font-size: 15px; max-width: 960px; line-height: 1.45; }
+  .meta-right {
+    text-align: right;
+    font-family: ui-monospace, "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 18px 20px;
+  }
+  .kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 8px; }
+  .kpi-val { font-size: 26px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .kpi-note { font-size: 12px; color: var(--ok); }
+  .flow-bar {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    border: 1px solid var(--line);
+    padding: 7px 12px;
+    background: var(--bg);
+  }
+  .step-idx {
+    font-family: ui-monospace, "JetBrains Mono", monospace;
+    color: var(--accent);
+    font-size: 11px;
+  }
+  .arrow { color: var(--muted); font-size: 14px; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 20px 22px;
+    margin-bottom: 22px;
+  }
+  .panel-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    text-align: left;
+    color: var(--muted);
+    font-weight: 500;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+  }
+  tr:last-child td { border-bottom: none; }
+  .env-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  code {
+    font-family: ui-monospace, "JetBrains Mono", monospace;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--warn);
+    padding: 3px 8px;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <div class="badge">CHROME MV3 SIDEPANEL · TYPESCRIPT · VITEST</div>
+      <h1>Agent Copilot — Manifest V3 Chrome Sidepanel + Bundle Optimizer</h1>
+      <div class="sub">Persistent Browser Sidepanel Across Chatwoot, Freshchat & Zendesk + Deterministic Set-Cover Bundle Optimizer + SOP Guide</div>
+    </div>
+    <div class="meta-right">
+      <div>LICENSE · MIT OPEN SOURCE</div>
+      <div>DATA · SYNTHETIC DEMO SEED</div>
+      <div>CONFIG · .env + ADAPTERS</div>
+    </div>
+  </div>
+  <div class="kpis"><div class="kpi"><div class="kpi-label">Extension Spec</div><div class="kpi-val">Manifest V3</div><div class="kpi-note">`chrome.sidePanel` stays pinned across ticket tab switches</div></div><div class="kpi"><div class="kpi-label">Helpdesk Profiles</div><div class="kpi-val">4 Ready</div><div class="kpi-note">Chatwoot · Freshchat · Zendesk · Local Mock Harness</div></div><div class="kpi"><div class="kpi-label">Bundle Math</div><div class="kpi-val">Deterministic</div><div class="kpi-note">Set-cover optimizer with <=20% bonus cap (never LLM math)</div></div><div class="kpi"><div class="kpi-label">Unit Test Suite</div><div class="kpi-val">23 Suites</div><div class="kpi-note">295 Vitest matching, optimizer, dedup & reconciliation tests</div></div></div>
+  <div class="flow-bar"><div class="step"><span class="step-idx">01</span><span>Agent Opens Chatwoot/Freshchat Ticket</span></div><span class="arrow">→</span><div class="step"><span class="step-idx">02</span><span>`content.js` Extracts Active Thread</span></div><span class="arrow">→</span><div class="step"><span class="step-idx">03</span><span>Express Backend Extracts Items + SOPs</span></div><span class="arrow">→</span><div class="step"><span class="step-idx">04</span><span>Deterministic Set-Cover Optimizer</span></div><span class="arrow">→</span><div class="step"><span class="step-idx">05</span><span>1-Click Quote Paste in Sidepanel</span></div></div>
+  <div class="panel">
+    <div class="panel-title">Live Synthetic Control Surface · Configurable Invariants</div>
+    <table>
+      <thead><tr><th>Copilot Layer</th><th>Source Path</th><th>Key Engineering Guarantee</th></tr></thead>
+      <tbody><tr><td>MV3 Sidepanel & Content Script</td><td>`src/extension/`</td><td>Zero LLM API keys in extension bundle; all secrets stay on backend server</td></tr><tr><td>Declarative DOM Adapter</td><td>`config/selectors.json`</td><td>Switch between Chatwoot, Freshchat, and Zendesk without rewriting JS</td></tr><tr><td>Set-Cover Bundle Optimizer</td><td>`src/server/matching/optimizer.ts`</td><td>Finds lowest-price SKU + bundle combination covering 100% of requested items</td></tr><tr><td>Conversion & Miss Reconciliation</td><td>`src/server/services/outcome-derivation.ts`</td><td>Reconciles recommended quotes against booked orders to measure lift</td></tr></tbody>
+    </table>
+  </div>
+  <div class="env-strip">
+    <span>Configurable Inputs (.env.example):</span>
+    <code>HELPDESK_ORIGIN</code><code>PORT=3002</code><code>config/selectors.json</code><code>data/sample-catalog.json</code>
+  </div>
+</body>
+</html>

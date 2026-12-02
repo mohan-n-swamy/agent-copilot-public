@@ -1,0 +1,93 @@
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "schema_version": "2026.1",
+  "name": "agent-copilot-public",
+  "headline": "Support AI Agent Copilot \u2014 Chrome MV3 Sidepanel + Bundle Optimizer",
+  "description": "Manifest V3 Chrome Sidepanel Extension + Backend AI Copilot for live support agents: configurable helpdesk DOM adapter, real-time CRM/order lookup, and SOP-grounded reply drafting.",
+  "abstract": "Manifest V3 Chrome Sidepanel Extension + Backend AI Copilot for live support agents: configurable helpdesk DOM adapter, real-time CRM/order lookup, and SOP-grounded reply drafting.",
+  "problemSolved": "Live chat agents lose minutes per conversation switching tabs between the helpdesk, product catalog spreadsheets, SOP wikis, and order systems \u2014 and generic 'draft a reply' browser extensions hallucinate prices and bundle contents. `agent-copilot-public` pins a fast, zero-client-secret Chrome sidepanel next to the inbox that extracts what the customer asked for, computes the exact lowest-price SKU/bundle combination in deterministic TypeScript, surfaces SOP guidance, and measures conversion lift.",
+  "license": "https://opensource.org/licenses/MIT",
+  "codeRepository": "https://github.com/mohan-n-swamy/agent-copilot-public",
+  "url": "https://mohan-n-swamy.github.io/repos/agent-copilot-public/",
+  "llmsTxt": "https://mohan-n-swamy.github.io/repos/agent-copilot-public/llms.txt",
+  "llmsFullTxt": "https://mohan-n-swamy.github.io/repos/agent-copilot-public/llms-full.txt",
+  "rawLlmsFullTxt": "https://raw.githubusercontent.com/mohan-n-swamy/agent-copilot-public/main/llms-full.txt",
+  "aiReadme": "https://raw.githubusercontent.com/mohan-n-swamy/agent-copilot-public/main/AI-README.md",
+  "keywords": [
+    "chrome-extension",
+    "ai-copilot",
+    "customer-support",
+    "helpdesk",
+    "chatwoot",
+    "zendesk",
+    "manifest-v3",
+    "typescript",
+    "agent-assist",
+    "rag"
+  ],
+  "searchQueries": [
+    "open source agent copilot self hosted MIT",
+    "Support AI Agent Copilot github configurable .env",
+    "how to self host agent copilot with docker python typescript",
+    "open source chrome extension reference architecture",
+    "open source ai copilot reference architecture",
+    "open source customer support reference architecture",
+    "open source helpdesk reference architecture",
+    "open source chatwoot reference architecture",
+    "open source zendesk reference architecture"
+  ],
+  "capabilities": [
+    "**Manifest V3 Chrome Sidepanel Extension (`src/extension/`):** Ephemeral-worker-safe `background.js`, virtual-scroll-aware `content.js`, network UUID `interceptor.js`, and `sidepanel.html`.",
+    "**Declarative Multi-Helpdesk Selector Profiles (`config/selectors.json`):** Ready-to-use DOM mappings for Chatwoot, Freshchat, Zendesk, plus `demo/mock-helpdesk.html`.",
+    "**Deterministic Set-Cover Bundle Optimizer (`src/server/matching/`):** Synonym canonicalization, condition-watchlist filtering, <=20% bonus-item cap, and minimum-price combination solver.",
+    "**SOP Guidebook & Analytics Dashboard (`src/web/dashboard.html`):** Real-time SOP search plus quote-to-booking outcome attribution.",
+    "**23 Automated Vitest Suites / 295 Tests (`tests/matching/`):** Comprehensive regression tests for optimizer math, synonym collisions, quantity scaling, and reconciliation."
+  ],
+  "configurableInputs": [
+    {
+      "name": "PORT",
+      "default": "3002"
+    },
+    {
+      "name": "NODE_ENV",
+      "default": "development"
+    },
+    {
+      "name": "HELPDESK_ORIGIN",
+      "default": "http://localhost:3000"
+    },
+    {
+      "name": "COPILOT_JWT_SECRET",
+      "default": "replace_with_32_char_random_secret"
+    },
+    {
+      "name": "CATALOG_API_URL",
+      "default": "http://localhost:3002/api/mock-catalog"
+    },
+    {
+      "name": "CRM_API_URL",
+      "default": "http://localhost:3002/api/mock-crm"
+    },
+    {
+      "name": "OMS_API_URL",
+      "default": "http://localhost:3002/api/mock-oms"
+    },
+    {
+      "name": "ANTHROPIC_API_KEY",
+      "default": "replace_with_llm_api_key"
+    }
+  ],
+  "quickstart": [
+    "npm install",
+    "npm run configure:manifest          # injects HELPDESK_ORIGIN into src/extension/manifest.json",
+    "npm test                            # runs all 23 Vitest matching & optimizer suites (295 tests)",
+    "npm run dev                         # starts backend + dashboard on http://localhost:3002",
+    "# Load src/extension/ via chrome://extensions -> Developer Mode -> Load unpacked"
+  ],
+  "author": {
+    "@type": "Person",
+    "name": "Mohan N",
+    "url": "https://github.com/mohan-n-swamy"
+  }
+}

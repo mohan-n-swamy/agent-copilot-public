@@ -1,0 +1,43 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "name": "Core Diagnostics Check",
+      "price": 350,
+      "params": [
+        "Baseline A",
+        "Baseline B",
+        "Baseline C"
+      ],
+      "isActive": true,
+      "isPatientAvailable": true
+    },
+    {
+      "id": 2,
+      "name": "Extended Metabolic Check",
+      "price": 550,
+      "params": [
+        "Metabolic X",
+        "Metabolic Y"
+      ],
+      "isActive": true,
+      "isPatientAvailable": true
+    }
+  ],
+  "bundles": [
+    {
+      "id": 10,
+      "name": "Complete Annual Bundle",
+      "price": 750,
+      "allParams": [
+        "Baseline A",
+        "Baseline B",
+        "Baseline C",
+        "Metabolic X",
+        "Metabolic Y"
+      ],
+      "isActive": true,
+      "isPatientAvailable": true
+    }
+  ]
+}

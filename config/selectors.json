@@ -1,0 +1,22 @@
+{
+  "chatwoot": {
+    "url_conversation_regex": "/conversations/(\\d+)",
+    "chat_pane": ".conversation-panel, [data-testid='conversation-panel']",
+    "message_bubble": ".message-text--metadata, .prose"
+  },
+  "freshchat": {
+    "url_conversation_regex": "/conversation/(\\d+)",
+    "chat_pane": ".conversation-chat, .conversation-container, [data-test-id='conversation-messages']",
+    "message_bubble": ".message-content, .chat-message-text"
+  },
+  "zendesk": {
+    "url_conversation_regex": "/agent/tickets/(\\d+)",
+    "chat_pane": "[data-test-id='omni-log-container']",
+    "message_bubble": "[data-test-id='omni-log-item-message']"
+  },
+  "mock_demo": {
+    "url_conversation_regex": "conv=(\\d+)",
+    "chat_pane": "#mock-conversation-pane",
+    "message_bubble": ".mock-msg"
+  }
+}

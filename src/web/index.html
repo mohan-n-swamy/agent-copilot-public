@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support AI Agent Copilot</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+/* ============================================================
+   Support AI Agent Copilot — Industrial Control Panel Theme
+   Dense, utilitarian, zero decoration. Every pixel earns its place.
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-deep: #0d0d12;
+  --bg-panel: #13131a;
+  --bg-card: #1a1a24;
+  --bg-input: #0f0f16;
+  --bg-hover: #22222e;
+  --border: #2a2a38;
+  --border-focus: #FF6B35;
+  --text-primary: #e8e8ec;
+  --text-secondary: #8888a0;
+  --text-muted: #55556a;
+  --accent: #FF6B35;
+  --accent-dim: rgba(255, 107, 53, 0.15);
+  --accent-glow: rgba(255, 107, 53, 0.3);
+  --green: #34d399;
+  --green-dim: rgba(52, 211, 153, 0.15);
+  --yellow: #fbbf24;
+  --yellow-dim: rgba(251, 191, 36, 0.15);
+  --red: #f87171;
+  --red-dim: rgba(248, 113, 113, 0.15);
+  --blue: #60a5fa;
+  --blue-dim: rgba(96, 165, 250, 0.15);
+  --font-ui: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Cascadia Code', 'SFMono-Regular', Consolas, monospace;
+  --radius: 6px;
+  --drawer-height: 280px;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  height: 42px;
+}
+
+#topbar .logo {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--accent);
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+#topbar .city-select {
+  margin-left: auto;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+#topbar .city-select:focus { border-color: var(--accent); outline: none; }
+
+#topbar .auth-area {
+  display: flex; align-items: center; gap: 8px; margin-left: 8px;
+}
+#topbar .user-email {
+  font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);
+  max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+#topbar .user-avatar {
+  width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--border);
+}
+#topbar .btn-auth {
+  background: var(--bg-input); border: 1px solid var(--border); color: var(--text-secondary);
+  font-family: var(--font-mono); font-size: 11px; padding: 3px 10px;
+  border-radius: var(--radius); cursor: pointer;
+}
+#topbar .btn-auth:hover { border-color: var(--accent); color: var(--text-primary); }
+
+.status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+.status-dot.offline { background: var(--red); }
+
+/* Download-extension button (topbar) */
+#btn-download-ext {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--accent); color: #fff; border: none;
+  border-radius: var(--radius); font-family: var(--font-ui); font-weight: 600;
+  font-size: 12px; padding: 6px 12px; cursor: pointer; text-decoration: none;
+  letter-spacing: 0.2px; transition: all 0.15s; white-space: nowrap;
+}
+#btn-download-ext:hover { background: #e85a28; box-shadow: 0 0 10px 2px var(--accent-glow); }
+#btn-download-ext:active { transform: scale(0.98); }
+#btn-download-ext svg { width: 15px; height: 15px; flex-shrink: 0; }
+#btn-download-ext .ext-ver { font-family: var(--font-mono); font-size: 10px; font-weight: 500; opacity: 0.85; }
+
+#input-zone {
+  display: flex;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+#chat-input {
+  flex: 1;
+  min-height: 60px;
+  max-height: 120px;
+  resize: vertical;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 10px 12px;
+  line-height: 1.6;
+  transition: border-color 0.15s;
+}
+#chat-input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px var(--accent-dim); }
+#chat-input::placeholder { color: var(--text-muted); }
+
+#input-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 160px;
+  flex-shrink: 0;
+}
+
+.customer-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.customer-field span { color: var(--text-muted); font-family: var(--font-mono); font-size: 10px; width: 40px; }
+.customer-field input {
+  flex: 1;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 3px 6px;
+}
+.customer-field input:focus { border-color: var(--accent); outline: none; }
+
+.btn-optimize {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 8px 0;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.3px;
+  margin-top: auto;
+}
+.btn-optimize:hover { background: #e85a28; }
+.btn-optimize:active { transform: scale(0.98); }
+.btn-optimize:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-optimize.loading { animation: pulse-glow 1.5s ease infinite; }
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow); }
+  50% { box-shadow: 0 0 12px 4px var(--accent-glow); }
+}
+
+#search-zone {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  background: var(--bg-deep);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  position: relative;
+}
+
+#search-input {
+  flex: 1;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 7px 12px;
+}
+#search-input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 2px var(--accent-dim); }
+#search-input::placeholder { color: var(--text-muted); }
+
+#search-results {
+  position: absolute;
+  top: 100%;
+  left: 16px;
+  right: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 0 0 var(--radius) var(--radius);
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 100;
+  display: none;
+}
+#search-results.visible { display: block; }
+
+.sr-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.sr-item:hover { background: var(--bg-hover); }
+.sr-name { font-family: var(--font-mono); color: var(--text-primary); }
+.sr-type { font-size: 10px; padding: 2px 6px; border-radius: 3px; font-weight: 500; }
+.sr-type.test { background: var(--blue-dim); color: var(--blue); }
+.sr-type.package { background: var(--green-dim); color: var(--green); }
+.sr-price { font-family: var(--font-mono); color: var(--text-secondary); font-size: 11px; }
+
+#main-content {
+  flex: 1;
+  display: flex;
+  gap: 1px;
+  background: var(--border);
+  overflow: hidden;
+  min-height: 0;
+}
+
+#optimizer-panel, #context-panel {
+  flex: 1;
+  background: var(--bg-deep);
+  overflow-y: auto;
+  padding: 12px 16px;
+}
+
+.panel-header {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  margin-bottom: 10px;
+}
+
+.opt-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-align: center;
+  gap: 8px;
+}
+.opt-empty .hint { font-family: var(--font-mono); font-size: 10px; opacity: 0.6; }
+
+.opt-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  margin-bottom: 6px;
+  transition: border-color 0.15s;
+}
+.opt-item:hover { border-color: var(--border-focus); }
+
+.opt-item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.opt-item-name { font-family: var(--font-mono); font-size: 12px; font-weight: 500; }
+.opt-item-price { font-family: var(--font-mono); font-size: 13px; font-weight: 600; color: var(--accent); }
+.opt-item-meta { display: flex; gap: 8px; font-size: 10px; color: var(--text-secondary); }
+
+.badge { display: inline-block; padding: 1px 6px; border-radius: 3px; font-family: var(--font-mono); font-size: 10px; font-weight: 500; }
+.badge.test { background: var(--blue-dim); color: var(--blue); }
+.badge.package { background: var(--green-dim); color: var(--green); }
+.badge.bonus { background: var(--yellow-dim); color: var(--yellow); }
+
+.opt-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+}
+.opt-total-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.opt-total-value { font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--accent); }
+
+.btn-copy {
+  display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
+  margin-top: 8px; padding: 8px; background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); color: var(--text-secondary); font-family: var(--font-mono);
+  font-size: 11px; cursor: pointer; transition: all 0.15s;
+}
+.btn-copy:hover { border-color: var(--accent); color: var(--accent); }
+.btn-copy.copied { border-color: var(--green); color: var(--green); }
+
+.opt-warning {
+  margin-top: 8px; padding: 8px 10px; border-radius: var(--radius);
+  font-size: 11px; font-family: var(--font-mono);
+}
+.opt-warning.uncovered { background: var(--yellow-dim); color: var(--yellow); border: 1px solid rgba(251,191,36,0.2); }
+.opt-warning.error { background: var(--red-dim); color: var(--red); border: 1px solid rgba(248,113,113,0.2); }
+
+.ctx-empty { display: flex; align-items: center; justify-content: center; height: 200px; color: var(--text-muted); font-size: 12px; }
+
+.ctx-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 10px 12px; margin-bottom: 6px;
+}
+.ctx-card-title { font-family: var(--font-mono); font-size: 11px; font-weight: 600; color: var(--accent); margin-bottom: 4px; }
+.ctx-card-body { font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+
+.resolved-list { margin-bottom: 12px; }
+.resolved-item {
+  display: flex; align-items: center; gap: 8px; padding: 4px 0;
+  font-size: 11px; font-family: var(--font-mono); border-bottom: 1px solid var(--border);
+}
+.resolved-item:last-child { border-bottom: none; }
+.resolved-input { color: var(--text-muted); min-width: 100px; }
+.resolved-arrow { color: var(--text-muted); }
+.resolved-output { color: var(--text-primary); }
+.resolved-output.failed { color: var(--red); }
+
+#drawer {
+  flex-shrink: 0; background: var(--bg-panel); border-top: 1px solid var(--border);
+  transition: height 0.2s ease; overflow: hidden; display: flex; flex-direction: column;
+}
+#drawer.collapsed { height: 32px; }
+#drawer.expanded { height: var(--drawer-height); }
+
+#drawer-handle {
+  display: flex; align-items: center; gap: 8px; padding: 6px 16px;
+  cursor: pointer; user-select: none; flex-shrink: 0; height: 32px;
+}
+#drawer-handle:hover { background: var(--bg-hover); }
+.drawer-label { font-family: var(--font-mono); font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+.drawer-chevron { font-size: 10px; color: var(--text-muted); transition: transform 0.2s; }
+#drawer.expanded .drawer-chevron { transform: rotate(180deg); }
+
+#drawer-tabs {
+  display: flex; gap: 0; padding: 0 16px; border-bottom: 1px solid var(--border);
+  flex-shrink: 0; overflow-x: auto;
+}
+.drawer-tab {
+  padding: 6px 14px; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);
+  cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: all 0.15s;
+}
+.drawer-tab:hover { color: var(--text-secondary); }
+.drawer-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+#drawer-content { flex: 1; overflow-y: auto; padding: 10px 16px; font-size: 12px; }
+
+.drawer-table { width: 100%; border-collapse: collapse; font-family: var(--font-mono); font-size: 11px; }
+.drawer-table th {
+  text-align: left; padding: 6px 10px; font-weight: 600; color: var(--text-muted);
+  border-bottom: 1px solid var(--border); text-transform: uppercase; font-size: 10px;
+  letter-spacing: 0.5px; position: sticky; top: 0; background: var(--bg-panel);
+}
+.drawer-table td {
+  padding: 5px 10px; color: var(--text-secondary); border-bottom: 1px solid var(--border);
+  max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.drawer-table tr:hover td { background: var(--bg-hover); color: var(--text-primary); }
+
+.drawer-msg { display: flex; align-items: center; justify-content: center; height: 100px; color: var(--text-muted); font-size: 12px; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+.toast {
+  position: fixed; bottom: 48px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--bg-card); border: 1px solid var(--green); color: var(--green);
+  font-family: var(--font-mono); font-size: 12px; padding: 8px 20px;
+  border-radius: var(--radius); opacity: 0; transition: all 0.2s; z-index: 200; pointer-events: none;
+}
+.toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="topbar">
+    <span class="logo">ORG COPILOT</span>
+    <div class="status-dot" id="status-dot" title="API connected"></div>
+    <select class="city-select" id="city-select">
+      <option value="BLR">BLR</option>
+      <option value="DEL">DEL</option>
+      <option value="NOA">NOA</option>
+      <option value="HYD">HYD</option>
+      <option value="MUM">MUM</option>
+    </select>
+    <a id="btn-download-ext" href="http://localhost:3002/extension/agent-copilot.zip" download title="Download the latest extension — then chrome://extensions → Developer mode → Load unpacked">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Download Extension</span>
+      <span class="ext-ver" id="ext-ver"></span>
+    </a>
+    <div class="auth-area" id="auth-area"></div>
+  </div>
+
+  <div id="input-zone">
+    <textarea id="chat-input" placeholder="Paste WhatsApp chat or enter test names (comma-separated)&#10;e.g. CBC, LFT, Vitamin D, HbA1c" spellcheck="false"></textarea>
+    <div id="input-sidebar">
+      <div class="customer-field"><span>NAME</span><input type="text" id="cust-name" placeholder="—"></div>
+      <div class="customer-field"><span>PHONE</span><input type="text" id="cust-phone" placeholder="—"></div>
+      <div class="customer-field"><span>AGE</span><input type="text" id="cust-age" placeholder="—" style="width:40px"><span style="width:auto">CITY</span><input type="text" id="cust-city" placeholder="—" style="width:40px"></div>
+      <button class="btn-optimize" id="btn-optimize">OPTIMIZE</button>
+    </div>
+  </div>
+
+  <div id="search-zone">
+    <input type="text" id="search-input" placeholder="Search tests, packages, FAQs... (Ctrl+K)">
+    <div id="search-results"></div>
+  </div>
+
+  <div id="main-content">
+    <div id="optimizer-panel">
+      <div class="panel-header">OPTIMIZER RESULT</div>
+      <div id="opt-output">
+        <div class="opt-empty">
+          <div>Paste a chat or enter test names above</div>
+          <div class="hint">Ctrl+Enter to optimize</div>
+        </div>
+      </div>
+    </div>
+    <div id="context-panel">
+      <div class="panel-header">CONTEXT</div>
+      <div id="ctx-output">
+        <div class="ctx-empty">Context will appear when tests are detected</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="drawer" class="collapsed">
+    <div id="drawer-handle">
+      <span class="drawer-chevron">&#9650;</span>
+      <span class="drawer-label">Reference Data</span>
+    </div>
+    <div id="drawer-tabs"></div>
+    <div id="drawer-content">
+      <div class="drawer-msg">Select a tab to load reference data</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const API = '';
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => document.querySelectorAll(s);
+
+  let currentCity = 'BLR';
+  let optimizerResult = null;
+  let searchTimeout = null;
+  let drawerTabs = [];
+
+  // -- Utilities (XSS-safe) --
+  function escapeHtml(str) {
+    if (!str) return '';
+    const d = document.createElement('div');
+    d.textContent = String(str);
+    return d.innerHTML;
+  }
+
+  function setText(el, text) { el.textContent = String(text || ''); }
+
+  function buildEl(tag, attrs, children) {
+    const el = document.createElement(tag);
+    if (attrs) Object.entries(attrs).forEach(([k, v]) => {
+      if (k === 'class') el.className = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v);
+    });
+    if (children) {
+      if (typeof children === 'string') el.textContent = children;
+      else if (Array.isArray(children)) children.forEach(c => { if (c) el.appendChild(c); });
+      else el.appendChild(children);
+    }
+    return el;
+  }
+
+  function clearChildren(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+
+  // -- Auth --
+  let currentUser = null;
+
+  async function checkAuth() {
+    try {
+      const res = await fetch(API + '/api/auth/me', { credentials: 'include' });
+      const data = await res.json();
+      if (data.authenticated) {
+        currentUser = data.user;
+        renderAuthUI();
+      } else {
+        renderLoginButton(data.clientId);
+      }
+    } catch { renderLoginButton(''); }
+  }
+
+  function renderAuthUI() {
+    const area = $('#auth-area');
+    clearChildren(area);
+    if (currentUser.picture) {
+      const img = buildEl('img', { class: 'user-avatar', src: currentUser.picture, alt: '' });
+      area.appendChild(img);
+    }
+    area.appendChild(buildEl('span', { class: 'user-email' }, currentUser.email));
+    area.appendChild(buildEl('button', { class: 'btn-auth', onclick: logout }, 'Sign Out'));
+  }
+
+  function renderLoginButton(clientId) {
+    const area = $('#auth-area');
+    clearChildren(area);
+    if (clientId && window.google) {
+      google.accounts.id.initialize({
+        client_id: clientId,
+        callback: handleGoogleLogin,
+      });
+      google.accounts.id.renderButton(area, {
+        theme: 'filled_black', size: 'small', text: 'signin', shape: 'pill',
+      });
+    } else {
+      area.appendChild(buildEl('span', { class: 'user-email' }, 'Auth not configured'));
+    }
+  }
+
+  async function handleGoogleLogin(response) {
+    try {
+      const res = await fetch(API + '/api/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ idToken: response.credential }),
+      });
+      const data = await res.json();
+      if (res.ok && data.user) {
+        currentUser = data.user;
+        renderAuthUI();
+      } else {
+        alert(data.error || 'Login failed');
+      }
+    } catch (err) { alert('Login error: ' + err.message); }
+  }
+
+  async function logout() {
+    await fetch(API + '/api/auth/logout', { method: 'POST', credentials: 'include' });
+    currentUser = null;
+    checkAuth();
+  }
+
+  function showToast(msg) {
+    const el = $('#toast');
+    setText(el, msg);
+    el.classList.add('visible');
+    setTimeout(() => el.classList.remove('visible'), 2000);
+  }
+
+  // -- City Select --
+  $('#city-select').addEventListener('change', (e) => { currentCity = e.target.value; });
+
+  // -- Optimize --
+  $('#btn-optimize').addEventListener('click', runOptimize);
+  $('#chat-input').addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); runOptimize(); }
+  });
+
+  async function runOptimize() {
+    const raw = $('#chat-input').value.trim();
+    if (!raw) return;
+
+    const btn = $('#btn-optimize');
+    btn.disabled = true;
+    btn.classList.add('loading');
+    setText(btn, 'WORKING...');
+
+    try {
+      const tests = raw.split(/[,\n]+/).map(t => t.replace(/^\d+\.\s*/, '').trim()).filter(t => t.length >= 2);
+      if (tests.length === 0) { showToast('No tests detected'); return; }
+
+      const res = await fetch(API + '/api/optimize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tests, city: currentCity }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Optimize failed');
+
+      optimizerResult = data;
+      renderOptimizer(data);
+      renderContext(data);
+    } catch (err) {
+      const out = $('#opt-output');
+      clearChildren(out);
+      const warn = buildEl('div', { class: 'opt-warning error' }, err.message);
+      out.appendChild(warn);
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove('loading');
+      setText(btn, 'OPTIMIZE');
+    }
+  }
+
+  function renderOptimizer(data) {
+    const { result, cartTotal, resolved } = data;
+    const out = $('#opt-output');
+    clearChildren(out);
+
+    // Resolved tests
+    if (resolved && resolved.length > 0) {
+      const list = buildEl('div', { class: 'resolved-list' });
+      resolved.forEach(r => {
+        const item = buildEl('div', { class: 'resolved-item' }, [
+          buildEl('span', { class: 'resolved-input' }, r.input),
+          buildEl('span', { class: 'resolved-arrow' }, '\u2192'),
+          buildEl('span', { class: 'resolved-output' + (r.resolved ? '' : ' failed') }, r.resolved || 'NOT FOUND'),
+        ]);
+        list.appendChild(item);
+      });
+      out.appendChild(list);
+    }
+
+    // Result items
+    if (result && result.items && result.items.length > 0) {
+      result.items.forEach(item => {
+        const card = buildEl('div', { class: 'opt-item' }, [
+          buildEl('div', { class: 'opt-item-header' }, [
+            buildEl('span', { class: 'opt-item-name' }, item.name),
+            buildEl('span', { class: 'opt-item-price' }, '\u20B9' + item.price),
+          ]),
+          buildEl('div', { class: 'opt-item-meta' }, [
+            buildEl('span', { class: 'badge ' + (item.matchType === 'package' ? 'package' : 'test') }, item.matchType),
+            item.bonusPercent > 0 ? buildEl('span', { class: 'badge bonus' }, item.bonusPercent + '% bonus') : null,
+            buildEl('span', null, (item.coveredParams || []).length + ' params covered'),
+          ]),
+        ]);
+        out.appendChild(card);
+      });
+
+      // Total
+      const total = buildEl('div', { class: 'opt-total' }, [
+        buildEl('span', { class: 'opt-total-label' }, 'CART TOTAL'),
+        buildEl('span', { class: 'opt-total-value' }, '\u20B9' + cartTotal),
+      ]);
+      out.appendChild(total);
+
+      // Copy button
+      const copyBtn = buildEl('button', { class: 'btn-copy', onclick: copyForOMS }, 'COPY FOR OMS');
+      out.appendChild(copyBtn);
+    }
+
+    // Uncovered
+    if (result && result.uncoveredParams && result.uncoveredParams.length > 0) {
+      const warn = buildEl('div', { class: 'opt-warning uncovered' },
+        'NOT COVERED: ' + result.uncoveredParams.join(', '));
+      out.appendChild(warn);
+    }
+
+    if (!out.firstChild) {
+      out.appendChild(buildEl('div', { class: 'opt-empty' }, [
+        buildEl('div', null, 'No results'),
+      ]));
+    }
+  }
+
+  function renderContext(data) {
+    const { resolved, result } = data;
+    const out = $('#ctx-output');
+    clearChildren(out);
+
+    if (resolved) {
+      const detected = resolved.filter(r => r.resolved);
+      if (detected.length > 0) {
+        const card = buildEl('div', { class: 'ctx-card' }, [
+          buildEl('div', { class: 'ctx-card-title' }, 'DETECTED TESTS (' + detected.length + ')'),
+          buildEl('div', { class: 'ctx-card-body' }, detected.map(r => r.resolved).join('\n')),
+        ]);
+        out.appendChild(card);
+      }
+
+      const failed = resolved.filter(r => !r.resolved);
+      if (failed.length > 0) {
+        const title = buildEl('div', { class: 'ctx-card-title' }, 'UNRESOLVED (' + failed.length + ')');
+        title.style.color = 'var(--red)';
+        const body = buildEl('div', { class: 'ctx-card-body' }, failed.map(r => r.input).join('\n'));
+        body.style.color = 'var(--red)';
+        out.appendChild(buildEl('div', { class: 'ctx-card' }, [title, body]));
+      }
+    }
+
+    if (result && result.highBonusOptions && result.highBonusOptions.length > 0) {
+      const title = buildEl('div', { class: 'ctx-card-title' }, 'HIGH BONUS OPTIONS');
+      title.style.color = 'var(--yellow)';
+      const body = buildEl('div', { class: 'ctx-card-body' },
+        result.highBonusOptions.map(o => o.name + ' \u2014 \u20B9' + o.price + ' (' + o.bonusPercent + '% bonus)').join('\n'));
+      out.appendChild(buildEl('div', { class: 'ctx-card' }, [title, body]));
+    }
+
+    out.appendChild(buildEl('div', { class: 'ctx-card' }, [
+      buildEl('div', { class: 'ctx-card-title' }, 'CITY'),
+      buildEl('div', { class: 'ctx-card-body' }, currentCity + ' prices shown'),
+    ]));
+  }
+
+  // -- Copy for OMS --
+  function copyForOMS() {
+    if (!optimizerResult || !optimizerResult.result) return;
+    const lines = (optimizerResult.result.items || []).map(i => i.name);
+    navigator.clipboard.writeText(lines.join('\n')).then(() => {
+      const btn = document.querySelector('.btn-copy');
+      if (btn) { btn.classList.add('copied'); setText(btn, 'COPIED!');
+        setTimeout(() => { btn.classList.remove('copied'); setText(btn, 'COPY FOR OMS'); }, 1500);
+      }
+    });
+  }
+
+  // -- Search --
+  $('#search-input').addEventListener('input', (e) => {
+    clearTimeout(searchTimeout);
+    const q = e.target.value.trim();
+    if (q.length < 2) { $('#search-results').classList.remove('visible'); return; }
+    searchTimeout = setTimeout(() => runSearch(q), 250);
+  });
+  $('#search-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { $('#search-results').classList.remove('visible'); e.target.blur(); }
+  });
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('#search-zone')) $('#search-results').classList.remove('visible');
+  });
+
+  async function runSearch(q) {
+    try {
+      const res = await fetch(API + '/api/search?q=' + encodeURIComponent(q) + '&city=' + currentCity);
+      const data = await res.json();
+      renderSearchResults(data);
+    } catch (err) { console.error('Search error:', err); }
+  }
+
+  function renderSearchResults(data) {
+    const container = $('#search-results');
+    clearChildren(container);
+    let hasResults = false;
+
+    function addItem(name, type, price) {
+      hasResults = true;
+      const item = buildEl('div', { class: 'sr-item', onclick: () => addTest(name) }, [
+        buildEl('span', { class: 'sr-name' }, name),
+        buildEl('span', { class: 'sr-type ' + type }, type === 'package' ? 'pkg' : 'test'),
+        buildEl('span', { class: 'sr-price' }, price ? '\u20B9' + price : '\u2014'),
+      ]);
+      container.appendChild(item);
+    }
+
+    if (data.test) addItem(data.test.name, 'test', data.test.price);
+    if (data.package) addItem(data.package.name, 'package', data.package.price);
+    if (data.catalog) {
+      const seen = new Set([data.test?.name, data.package?.name].filter(Boolean));
+      data.catalog.slice(0, 8).forEach(item => {
+        if (!seen.has(item.name)) { seen.add(item.name); addItem(item.name, item.type, item.price); }
+      });
+    }
+
+    if (!hasResults) {
+      container.appendChild(buildEl('div', { class: 'sr-item' }, [
+        buildEl('span', { class: 'sr-name', style: 'color:var(--text-muted)' }, 'No results'),
+      ]));
+    }
+    container.classList.toggle('visible', hasResults);
+  }
+
+  function addTest(name) {
+    const input = $('#chat-input');
+    const current = input.value.trim();
+    input.value = current ? current + ', ' + name : name;
+    $('#search-results').classList.remove('visible');
+    $('#search-input').value = '';
+    input.focus();
+  }
+
+  // Ctrl+K
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.key === 'k') { e.preventDefault(); $('#search-input').focus(); $('#search-input').select(); }
+  });
+
+  // -- Reference Drawer --
+  $('#drawer-handle').addEventListener('click', () => {
+    const d = $('#drawer');
+    const wasCollapsed = d.classList.contains('collapsed');
+    d.classList.toggle('collapsed', !wasCollapsed);
+    d.classList.toggle('expanded', wasCollapsed);
+    if (wasCollapsed && drawerTabs.length === 0) loadDrawerTabs();
+  });
+
+  async function loadDrawerTabs() {
+    try {
+      const res = await fetch(API + '/api/ref-data');
+      const data = await res.json();
+      drawerTabs = data.tabs || [];
+      const tabsEl = $('#drawer-tabs');
+      clearChildren(tabsEl);
+      drawerTabs.forEach(tab => {
+        const el = buildEl('div', { class: 'drawer-tab', onclick: () => selectDrawerTab(tab) }, tab);
+        el.dataset.tab = tab;
+        tabsEl.appendChild(el);
+      });
+    } catch (err) {
+      const dc = $('#drawer-content');
+      clearChildren(dc);
+      dc.appendChild(buildEl('div', { class: 'drawer-msg' }, 'Failed to load tabs'));
+    }
+  }
+
+  async function selectDrawerTab(tabName) {
+    $$('.drawer-tab').forEach(el => el.classList.toggle('active', el.dataset.tab === tabName));
+    const dc = $('#drawer-content');
+    clearChildren(dc);
+    dc.appendChild(buildEl('div', { class: 'drawer-msg' }, 'Loading...'));
+
+    try {
+      const res = await fetch(API + '/api/ref-data/' + encodeURIComponent(tabName));
+      const data = await res.json();
+      renderDrawerTable(data.rows);
+    } catch (err) {
+      clearChildren(dc);
+      dc.appendChild(buildEl('div', { class: 'drawer-msg' }, err.message));
+    }
+  }
+
+  function renderDrawerTable(rows) {
+    const dc = $('#drawer-content');
+    clearChildren(dc);
+    if (!rows || rows.length === 0) {
+      dc.appendChild(buildEl('div', { class: 'drawer-msg' }, 'No data'));
+      return;
+    }
+
+    const headers = Object.keys(rows[0]);
+    const table = buildEl('table', { class: 'drawer-table' });
+    const thead = buildEl('thead');
+    const headerRow = buildEl('tr');
+    headers.forEach(h => headerRow.appendChild(buildEl('th', null, h)));
+    thead.appendChild(headerRow);
+    table.appendChild(thead);
+
+    const tbody = buildEl('tbody');
+    rows.forEach(row => {
+      const tr = buildEl('tr');
+      headers.forEach(h => {
+        const td = buildEl('td', { title: row[h] || '' }, row[h] || '');
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    dc.appendChild(table);
+  }
+
+  // -- Health Check --
+  async function checkHealth() {
+    try {
+      const res = await fetch(API + '/api/health');
+      $('#status-dot').classList.toggle('offline', !res.ok);
+    } catch { $('#status-dot').classList.add('offline'); }
+  }
+  checkHealth();
+  setInterval(checkHealth, 30000);
+
+  // -- Latest extension version (label on Download button) --
+  async function loadExtVersion() {
+    try {
+      const res = await fetch(API + '/api/extension-version');
+      const { version } = await res.json();
+      if (version) $('#ext-ver').textContent = 'v' + version;
+    } catch { /* button still works — links the zip regardless */ }
+  }
+  loadExtVersion();
+
+  checkAuth();
+})();
+</script>
+</body>
+</html>

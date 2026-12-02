@@ -1,0 +1,1339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Agent Copilot — how it works, and how to use it</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..900,0..100,0..1&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #F2EEE4;
+    --paper-2: #EDE6D5;
+    --card: #FBF8F1;
+    --ink: #1C1B19;
+    --ink-2: #3A3834;
+    --ink-muted: #73706A;
+    --rule: #DCD5C5;
+    --rule-soft: #E6DFCE;
+    --clay: #C2613F;
+    --ember: #D97757;
+    --ember-soft: #F2C8B2;
+    --sage: #73826A;
+    --sage-soft: #CCD3BE;
+    --butter: #E8D7A5;
+    --flag: #B4462E;
+
+    --shadow-soft: 0 1px 0 rgba(28,27,25,0.04), 0 8px 24px -16px rgba(28,27,25,0.14);
+    --shadow-lift: 0 1px 0 rgba(28,27,25,0.05), 0 20px 48px -28px rgba(28,27,25,0.22);
+
+    --serif: "Fraunces", "Iowan Old Style", "Hoefler Text", "Apple Garamond", Georgia, serif;
+    --sans: "Geist", ui-sans-serif, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.62;
+    font-feature-settings: "ss01", "cv11";
+    letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    background-image:
+      radial-gradient(1200px 600px at 85% -100px, rgba(217,119,87,0.08), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(115,130,106,0.07), transparent 55%);
+    background-attachment: fixed;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.35;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.10 0 0 0 0 0.09 0 0 0 0.09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  a { color: inherit; }
+
+  /* Top bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    backdrop-filter: saturate(140%) blur(10px);
+    background: rgba(242,238,228,0.82);
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .topbar-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .wordmark {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 19px;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .wordmark .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--ember);
+    box-shadow: 0 0 0 3px rgba(217,119,87,0.18);
+  }
+  .topbar nav {
+    margin-left: auto;
+    display: flex;
+    gap: 22px;
+    font-size: 14px;
+    color: var(--ink-muted);
+  }
+  .topbar nav a {
+    text-decoration: none;
+    transition: color 180ms ease;
+  }
+  .topbar nav a:hover { color: var(--ink); }
+  .topbar .pill {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    color: var(--ink-2);
+    background: var(--card);
+  }
+
+  /* Page grid */
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 32px 120px;
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 72px;
+  }
+  @media (max-width: 980px) {
+    .page { grid-template-columns: 1fr; gap: 0; padding: 0 22px 80px; }
+    .toc { display: none; }
+  }
+
+  /* Table of contents */
+  .toc {
+    position: sticky;
+    top: 84px;
+    align-self: start;
+    font-size: 13.5px;
+    line-height: 1.6;
+    padding-top: 52px;
+  }
+  .toc-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 14px;
+  }
+  .toc ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    counter-reset: toc;
+  }
+  .toc li {
+    counter-increment: toc;
+    display: flex;
+    gap: 10px;
+    color: var(--ink-muted);
+    transition: color 180ms ease;
+    cursor: pointer;
+  }
+  .toc li::before {
+    content: counter(toc, decimal-leading-zero);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--clay);
+    padding-top: 2px;
+    min-width: 22px;
+    letter-spacing: 0.04em;
+  }
+  .toc a { text-decoration: none; color: inherit; }
+  .toc li:hover { color: var(--ink); }
+
+  /* Hero */
+  .hero {
+    padding: 96px 0 72px;
+    border-bottom: 1px solid var(--rule-soft);
+    position: relative;
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--clay);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .eyebrow .bar { width: 32px; height: 1px; background: var(--clay); opacity: 0.6; }
+  .hero h1 {
+    font-family: var(--serif);
+    font-weight: 330;
+    font-variation-settings: "opsz" 96, "SOFT" 40, "WONK" 0;
+    font-size: clamp(52px, 8vw, 104px);
+    line-height: 0.96;
+    letter-spacing: -0.025em;
+    margin: 0 0 28px;
+    color: var(--ink);
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--clay);
+    font-variation-settings: "opsz" 96, "SOFT" 80, "WONK" 1;
+    font-weight: 330;
+  }
+  .hero-sub {
+    font-family: var(--serif);
+    font-weight: 330;
+    font-variation-settings: "opsz" 36;
+    font-size: clamp(20px, 2.4vw, 26px);
+    line-height: 1.38;
+    color: var(--ink-2);
+    max-width: 720px;
+    margin: 0 0 40px;
+    letter-spacing: -0.01em;
+  }
+  .hero-meta {
+    display: flex;
+    gap: 28px;
+    font-size: 13px;
+    color: var(--ink-muted);
+    font-family: var(--mono);
+    letter-spacing: 0.04em;
+  }
+  .hero-meta span strong {
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+
+  /* Section scaffolding */
+  section.sec {
+    padding: 84px 0 8px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  section.sec:last-of-type { border-bottom: none; }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 22px;
+    margin-bottom: 40px;
+  }
+  .sec-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: var(--clay);
+    padding-top: 8px;
+  }
+  h2 {
+    font-family: var(--serif);
+    font-weight: 340;
+    font-variation-settings: "opsz" 60, "SOFT" 50;
+    font-size: clamp(32px, 4.4vw, 48px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0;
+    color: var(--ink);
+    max-width: 840px;
+  }
+  h2 em {
+    font-style: italic;
+    color: var(--clay);
+    font-variation-settings: "opsz" 60, "SOFT" 80, "WONK" 1;
+  }
+  h3 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-variation-settings: "opsz" 36;
+    font-size: 24px;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin: 0 0 10px;
+  }
+  p.lead {
+    font-family: var(--serif);
+    font-weight: 320;
+    font-size: 22px;
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    color: var(--ink-2);
+    max-width: 760px;
+    margin: 0 0 44px;
+  }
+  p { max-width: 760px; }
+
+  /* Drop cap on first paragraph of a section */
+  .dropcap::first-letter {
+    font-family: var(--serif);
+    font-weight: 340;
+    font-variation-settings: "opsz" 144, "SOFT" 60;
+    font-size: 5.4em;
+    line-height: 0.86;
+    float: left;
+    padding: 0.06em 0.1em 0 0;
+    color: var(--clay);
+  }
+
+  /* Pillar cards */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+  }
+  @media (max-width: 900px) { .pillars { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .pillars { grid-template-columns: 1fr; } }
+  .pillar {
+    background: var(--card);
+    border: 1px solid var(--rule-soft);
+    border-radius: 14px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 168px;
+    transition: transform 240ms ease, box-shadow 240ms ease;
+  }
+  .pillar:hover { transform: translateY(-2px); box-shadow: var(--shadow-soft); }
+  .pillar .n {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--ember);
+    text-transform: uppercase;
+  }
+  .pillar .t {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 21px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .pillar .d {
+    color: var(--ink-muted);
+    font-size: 14.5px;
+    line-height: 1.5;
+    margin-top: auto;
+  }
+
+  /* Checklist */
+  .checklist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--rule-soft);
+  }
+  .checklist li {
+    display: grid;
+    grid-template-columns: 32px 1fr auto;
+    gap: 20px;
+    align-items: start;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .checklist .mark {
+    width: 22px; height: 22px;
+    border: 1.5px solid var(--ink-2);
+    border-radius: 6px;
+    margin-top: 4px;
+    position: relative;
+    background: var(--card);
+  }
+  .checklist .mark::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 2px;
+    background: var(--ember);
+    transform: scale(0);
+    transition: transform 180ms ease;
+  }
+  .checklist li:hover .mark::after { transform: scale(1); }
+  .checklist h4 {
+    font-family: var(--serif);
+    font-weight: 420;
+    font-size: 18px;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+  .checklist p {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 15px;
+    max-width: 640px;
+  }
+  .checklist .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    padding: 4px 10px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Step cards (60-second flow) */
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    counter-reset: step;
+  }
+  .step {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 96px 1fr 320px;
+    gap: 36px;
+    align-items: start;
+    padding: 28px 0;
+    border-top: 1px solid var(--rule-soft);
+  }
+  .step:first-child { border-top: none; padding-top: 0; }
+  @media (max-width: 880px) { .step { grid-template-columns: 72px 1fr; } .step .sketch { grid-column: 1 / -1; } }
+  .step-num {
+    font-family: var(--serif);
+    font-variation-settings: "opsz" 96, "WONK" 1;
+    font-weight: 320;
+    font-size: 72px;
+    line-height: 0.9;
+    color: var(--clay);
+    letter-spacing: -0.04em;
+  }
+  .step-body h3 { margin-bottom: 8px; }
+  .step-body p { color: var(--ink-2); margin: 0; font-size: 16px; }
+  .step-body small {
+    display: block;
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-muted);
+    letter-spacing: 0.04em;
+  }
+
+  /* Sidepanel sketches (CSS-drawn) */
+  .sketch {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    box-shadow: var(--shadow-soft);
+    position: relative;
+  }
+  .sketch .chrome {
+    display: flex; gap: 6px; margin-bottom: 10px;
+  }
+  .sketch .chrome i {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--rule); display: block;
+  }
+  .sketch .chrome i:nth-child(1) { background: #e0a899; }
+  .sketch .chrome i:nth-child(2) { background: var(--butter); }
+  .sketch .chrome i:nth-child(3) { background: var(--sage-soft); }
+  .sketch .row {
+    background: var(--paper-2);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin: 6px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sketch .row.hi { background: #F5E2D4; color: var(--clay); }
+  .sketch .row.ok { background: var(--sage-soft); color: #4f5e46; }
+  .sketch .btn {
+    background: var(--ember);
+    color: #fff;
+    border-radius: 6px;
+    padding: 8px 12px;
+    text-align: center;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    font-size: 11px;
+  }
+
+  /* Anatomy diagram */
+  .anatomy {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 56px;
+    align-items: start;
+  }
+  @media (max-width: 880px) { .anatomy { grid-template-columns: 1fr; } }
+  .panel-mock {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: var(--shadow-lift);
+    font-size: 12.5px;
+  }
+  .panel-mock .header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 12px; border-bottom: 1px solid var(--rule-soft);
+    margin-bottom: 12px;
+  }
+  .panel-mock .header .name {
+    font-family: var(--serif); font-weight: 460; font-size: 16px; letter-spacing: -0.01em;
+  }
+  .panel-mock .header .ver {
+    font-family: var(--mono); font-size: 10px; color: var(--ink-muted);
+    padding: 3px 8px; border: 1px solid var(--rule); border-radius: 999px;
+  }
+  .panel-mock .controls {
+    display: flex; gap: 6px; margin-bottom: 12px;
+  }
+  .panel-mock .controls span {
+    padding: 6px 10px; border-radius: 8px;
+    background: var(--paper-2); font-family: var(--mono); font-size: 10.5px;
+    color: var(--ink-2); border: 1px solid var(--rule-soft);
+  }
+  .panel-mock .controls span.primary { background: var(--ember); color: #fff; border-color: var(--ember); font-weight: 500; }
+  .panel-mock .block {
+    position: relative;
+    background: var(--paper);
+    border: 1px solid var(--rule-soft);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .panel-mock .block strong { color: var(--ink-2); font-weight: 500; }
+  .panel-mock .block.highlight {
+    background: #F5E2D4; border-color: var(--ember-soft); color: var(--clay);
+  }
+  .panel-mock .pin {
+    position: absolute; top: -10px; left: -10px;
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--clay); color: #fff;
+    font-family: var(--serif); font-weight: 450; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 10px rgba(194,97,63,0.35);
+  }
+  .legend {
+    display: flex; flex-direction: column; gap: 18px;
+    counter-reset: leg;
+  }
+  .legend .item {
+    display: grid; grid-template-columns: 32px 1fr; gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px dashed var(--rule);
+  }
+  .legend .item:last-child { border-bottom: none; }
+  .legend .num {
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 1.5px solid var(--clay); color: var(--clay);
+    font-family: var(--serif); font-weight: 450; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .legend h4 {
+    font-family: var(--serif); font-weight: 440; font-size: 17px;
+    margin: 0 0 4px; letter-spacing: -0.01em;
+  }
+  .legend p { color: var(--ink-muted); margin: 0; font-size: 14.5px; line-height: 1.5; }
+
+  /* Action grid */
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--rule-soft);
+    border-left: 1px solid var(--rule-soft);
+  }
+  @media (max-width: 720px) { .actions { grid-template-columns: 1fr; } }
+  .action {
+    padding: 28px;
+    border-right: 1px solid var(--rule-soft);
+    border-bottom: 1px solid var(--rule-soft);
+    background: var(--paper);
+    transition: background 220ms ease;
+  }
+  .action:hover { background: var(--card); }
+  .action .kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--clay);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .action h3 { margin-bottom: 10px; }
+  .action p { color: var(--ink-muted); font-size: 15px; margin: 0; }
+  .action .when {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--rule);
+    font-size: 13.5px;
+    color: var(--ink-2);
+  }
+  .action .when b { color: var(--ink); font-weight: 500; }
+
+  /* Scenarios */
+  .scenarios {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  @media (max-width: 900px) { .scenarios { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .scenarios { grid-template-columns: 1fr; } }
+  .scenario {
+    background: var(--card);
+    border: 1px solid var(--rule-soft);
+    border-radius: 14px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .scenario .case {
+    font-family: var(--serif);
+    font-weight: 320;
+    font-style: italic;
+    color: var(--clay);
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  .scenario h4 {
+    font-family: var(--serif);
+    font-weight: 430;
+    font-size: 19px;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .scenario ol {
+    list-style: none;
+    padding: 0;
+    margin: 6px 0 0;
+    counter-reset: s;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14.5px;
+    color: var(--ink-2);
+  }
+  .scenario ol li {
+    counter-increment: s;
+    display: flex;
+    gap: 10px;
+  }
+  .scenario ol li::before {
+    content: counter(s);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ember);
+    padding-top: 3px;
+    min-width: 14px;
+  }
+
+  /* Red flags */
+  .flags {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--rule);
+  }
+  @media (max-width: 720px) { .flags { grid-template-columns: 1fr; } }
+  .flag {
+    padding: 26px 28px;
+    border-bottom: 1px solid var(--rule-soft);
+    border-right: 1px solid var(--rule-soft);
+    background: linear-gradient(180deg, rgba(180,70,46,0.04), transparent 60%);
+  }
+  .flag .sig {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--flag);
+    margin-bottom: 10px;
+  }
+  .flag .sig::before {
+    content: ""; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--flag); box-shadow: 0 0 0 3px rgba(180,70,46,0.18);
+  }
+  .flag h3 { margin-bottom: 8px; }
+  .flag p { color: var(--ink-2); margin: 0; font-size: 15px; }
+  .flag p + p { margin-top: 10px; }
+
+  /* Troubleshooting table */
+  table.trouble {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14.5px;
+    background: var(--card);
+    border: 1px solid var(--rule-soft);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  table.trouble thead {
+    background: var(--paper-2);
+  }
+  table.trouble th {
+    text-align: left;
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  table.trouble td {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--rule-soft);
+    vertical-align: top;
+    color: var(--ink-2);
+  }
+  table.trouble tr:last-child td { border-bottom: none; }
+  table.trouble td:first-child { color: var(--ink); font-weight: 500; width: 34%; }
+
+  /* Quote block */
+  .pullquote {
+    border-left: 2px solid var(--clay);
+    padding: 6px 0 6px 28px;
+    margin: 32px 0;
+    font-family: var(--serif);
+    font-weight: 320;
+    font-style: italic;
+    font-size: 22px;
+    line-height: 1.42;
+    color: var(--ink);
+    max-width: 720px;
+  }
+  .pullquote cite {
+    display: block;
+    font-family: var(--sans);
+    font-style: normal;
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-top: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  /* Footer */
+  footer.page-foot {
+    margin-top: 120px;
+    padding: 40px 0 0;
+    border-top: 1px solid var(--rule-soft);
+    color: var(--ink-muted);
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    font-family: var(--mono);
+    letter-spacing: 0.02em;
+  }
+  footer.page-foot .mark {
+    display: flex; gap: 10px; align-items: center;
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 420;
+    color: var(--ink-2);
+    letter-spacing: -0.01em;
+  }
+  footer.page-foot .mark .dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--ember);
+  }
+
+  /* Entrance animation */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero > * { animation: fadeUp 700ms ease both; }
+  .hero .eyebrow { animation-delay: 40ms; }
+  .hero h1 { animation-delay: 120ms; }
+  .hero-sub { animation-delay: 220ms; }
+  .hero-meta { animation-delay: 320ms; }
+
+  /* Selection */
+  ::selection { background: var(--ember-soft); color: var(--ink); }
+
+  /* Small helpers */
+  .kbd {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 2px 7px;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    color: var(--ink-2);
+  }
+  .inline-code {
+    font-family: var(--mono);
+    font-size: 13px;
+    background: var(--paper-2);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--clay);
+  }
+  .tiny {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+    align-items: start;
+  }
+  @media (max-width: 720px) { .row-2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="wordmark"><span class="dot"></span>Agent&nbsp;Copilot</div>
+    <span class="pill">v5.0 · Chrome only</span>
+    <nav>
+      <a href="#what">What it does</a>
+      <a href="#before">Before you start</a>
+      <a href="#flow">The flow</a>
+      <a href="#panel">Sidepanel</a>
+      <a href="#help">Help</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page">
+
+  <aside class="toc" aria-label="Contents">
+    <div class="toc-label">Contents</div>
+    <ol>
+      <li><a href="#what">What it does</a></li>
+      <li><a href="#before">Before you start</a></li>
+      <li><a href="#flow">The 60-second flow</a></li>
+      <li><a href="#panel">The sidepanel, labelled</a></li>
+      <li><a href="#actions">Eight actions you'll use</a></li>
+      <li><a href="#scenarios">Common scenarios</a></li>
+      <li><a href="#flags">Red flags</a></li>
+      <li><a href="#trouble">Troubleshooting</a></li>
+      <li><a href="#updates">Updates</a></li>
+      <li><a href="#help">Getting help</a></li>
+    </ol>
+  </aside>
+
+  <main>
+
+    <section class="hero">
+      <div class="eyebrow"><span class="bar"></span> A guide for Inside Sales agents</div>
+      <h1>So you never miss a test &mdash; <em>or get one wrong.</em></h1>
+      <p class="hero-sub">Agent Copilot sits next to Freshchat as a second pair of eyes. You still read the chat. It reads it too — then catches the tests you might have missed, picks the right package combination for the customer's city, and writes the summary so nothing goes wrong on the way to OMS.</p>
+      <div class="hero-meta">
+        <span><strong>Built for live support & inside-sales teams</span>
+        <span><strong>Coded on</strong> &nbsp;Claude Code</span>
+        <span><strong>Audience</strong> &nbsp;Inside Sales agents &middot; Chrome desktop &middot; 7 min read</span>
+      </div>
+    </section>
+
+    <section class="sec" id="what">
+      <div class="sec-head"><div class="sec-num">01</div><h2>What it does, <em>in thirty seconds.</em></h2></div>
+      <p class="lead dropcap">You're still the one reading the chat. Copilot is the second pair of eyes — it pulls out the tests you saw, cross-checks them against the catalog, picks the right package combination for the customer's city, and writes the summary for you. The job it does well is <em>accuracy</em>. Missed tests, wrong price, wrong city, typo in OMS — those are the mistakes it exists to stop.</p>
+      <div class="pillars">
+        <div class="pillar">
+          <div class="n">01</div>
+          <div class="t">Catches what you miss</div>
+          <div class="d">Cross-checks the chat against the catalog so a test that got mentioned in passing doesn't slip through.</div>
+        </div>
+        <div class="pillar">
+          <div class="n">02</div>
+          <div class="t">Picks the cheapest combo</div>
+          <div class="d">Finds the package combination with the highest coverage at the lowest price for the customer's city.</div>
+        </div>
+        <div class="pillar">
+          <div class="n">03</div>
+          <div class="t">Handles many patients</div>
+          <div class="d">If the customer mentions mother, father, child — each gets a patient tab with its own cart and gender filter.</div>
+        </div>
+        <div class="pillar">
+          <div class="n">04</div>
+          <div class="t">Checks your OMS booking</div>
+          <div class="d">When you open OMS, it reads the form and flags anything that doesn't match the recommendation.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="before">
+      <div class="sec-head"><div class="sec-num">02</div><h2>Before you open it.</h2></div>
+      <p class="lead">Five things need to be true. If any of them aren't, stop and fix that first — nothing downstream will work.</p>
+      <ul class="checklist">
+        <li>
+          <div class="mark"></div>
+          <div>
+            <h4>You're on Google Chrome.</h4>
+            <p>Edge doesn't work. The extension is Chrome-only. If you opened a shared link and landed on a page of JSON, you're probably on Edge — switch.</p>
+          </div>
+          <div class="tag">hard requirement</div>
+        </li>
+        <li>
+          <div class="mark"></div>
+          <div>
+            <h4>The extension is installed and pinned.</h4>
+            <p>Your team lead shares a ZIP. Unzip it somewhere permanent, then <span class="inline-code">chrome://extensions</span> → Developer mode ON → Load unpacked → pick the folder. Click the puzzle-piece, find "Support AI Agent Copilot", pin it.</p>
+          </div>
+          <div class="tag">one-time</div>
+        </li>
+        <li>
+          <div class="mark"></div>
+          <div>
+            <h4>You're signed in to Copilot.</h4>
+            <p>Open <span class="inline-code">app.example.org</span> once and sign in with Google using your <b>@ops.example.org</b> account. It lasts 7 days. If the panel ever shows a red <b>SIGN IN REQUIRED</b> banner, that's this — click SIGN IN, log in, and the banner clears itself within ~20 seconds.</p>
+          </div>
+          <div class="tag">weekly</div>
+        </li>
+        <li>
+          <div class="mark"></div>
+          <div>
+            <h4>You're logged in to Freshchat.</h4>
+            <p>Open <span class="inline-code">NorthstarOps.freshchat.com</span> and sign in with your work account. The copilot reads the conversation from this tab — it won't work if you're logged out.</p>
+          </div>
+          <div class="tag">every session</div>
+        </li>
+        <li>
+          <div class="mark"></div>
+          <div>
+            <h4>The side panel opens.</h4>
+            <p>Click the Copilot toolbar icon in Chrome's toolbar. A panel should slide in from the right. If you see "Open a Freshchat conversation" — that's fine, it's waiting for you to click a chat.</p>
+          </div>
+          <div class="tag">visual check</div>
+        </li>
+        <li>
+          <div class="mark"></div>
+          <div>
+            <h4>The panel is wide enough.</h4>
+            <p>Drag the left edge of the panel until it's about a third of your screen. Prices and test names need room. Chrome remembers the width after the first drag.</p>
+          </div>
+          <div class="tag">one-time</div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="sec" id="flow">
+      <div class="sec-head"><div class="sec-num">03</div><h2>The 60-second flow.</h2></div>
+      <p class="lead">Most bookings are this short. Five steps, in order. Never skip the city check.</p>
+      <div class="steps">
+
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h3>Click a conversation in Freshchat.</h3>
+            <p>The copilot attaches to whatever chat is currently open in the Freshchat tab. If you have three chats running, click the one you want first.</p>
+            <small>The panel auto-switches when you click a different chat. No refresh needed.</small>
+          </div>
+          <div class="sketch">
+            <div class="chrome"><i></i><i></i><i></i></div>
+            <div class="row">Ravi K. · BLR</div>
+            <div class="row">Priya M. · MUM</div>
+            <div class="row hi">↪ Active: Ravi K.</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h3>Check the city. Change it if the customer's city is different.</h3>
+            <p>Copilot guesses from pincodes in the chat, but always verify. <b>Wrong city = wrong prices.</b> Five options: BLR, DEL, NOA, MUM, HYD.</p>
+            <small>Defaults to BLR after a reload. Double-check before sharing pricing.</small>
+          </div>
+          <div class="sketch">
+            <div class="chrome"><i></i><i></i><i></i></div>
+            <div class="row">City selector</div>
+            <div class="row hi">▾ BLR &nbsp; DEL &nbsp; NOA &nbsp; MUM &nbsp; HYD</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h3>Wait two seconds. <b>It runs itself.</b></h3>
+            <p>There's no button to press anymore. The moment you open a chat (or new messages arrive), copilot reads it, pulls out every test the customer asked for, and assembles the cheapest valid combination. Detected tests appear first; the cart follows about two seconds later while the button reads <b>OPTIMIZING…</b></p>
+            <small>↻ RE-RUN forces a fresh pass — use it after a city change or if you're unsure it caught the latest messages.</small>
+          </div>
+          <div class="sketch">
+            <div class="chrome"><i></i><i></i><i></i></div>
+            <div class="row">Detected tests · 6</div>
+            <div class="btn">↻ RE-RUN</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h3>Review <b>BOOK THESE</b>. Send the summary.</h3>
+            <p>The orange banner in the middle is what you'll enter into OMS. It's also what the customer sees when you click <b>SEND SUMMARY</b> — a pre-formatted message with tests, prices and total.</p>
+            <small>On multi-patient chats the summary is structured per patient. You don't need to edit it.</small>
+          </div>
+          <div class="sketch">
+            <div class="chrome"><i></i><i></i><i></i></div>
+            <div class="row ok">Full Body Checkup — ₹1,499</div>
+            <div class="row ok">Vitamin D — ₹899</div>
+            <div class="btn">SEND SUMMARY</div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <h3>Book in OMS. Paste the request ID. Tag the outcome.</h3>
+            <p>Type the items from <b>BOOK THESE</b> into OMS — the extension reads the form as you fill it and shows a green/red match-check. Then paste the request ID (e.g. BLR1003880) into the chat as usual: copilot pulls the actual order from CRM and shows a <b>CRM VERIFIED</b> block — green if the order matches what was asked, red listing anything missed. Finish by tagging Booked or Not Booked.</p>
+            <small>If anything mismatches, a red bar pins to the top of the panel until you've seen it. Tagging outcomes is how the tool learns — don't skip it.</small>
+          </div>
+          <div class="sketch">
+            <div class="chrome"><i></i><i></i><i></i></div>
+            <div class="row ok">✓ CRM VERIFIED — BLR1003880</div>
+            <div class="row">Outcome: Booked / Not Booked</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="sec" id="panel">
+      <div class="sec-head"><div class="sec-num">04</div><h2>The sidepanel, <em>labelled.</em></h2></div>
+      <p class="lead">Top to bottom, the panel is laid out in agent workflow order — not internal logic order. This is what each block is for.</p>
+      <div class="anatomy">
+        <div class="panel-mock">
+          <div class="header">
+            <span class="name">Agent Copilot</span>
+            <span class="ver">v5.0.3</span>
+          </div>
+          <div class="block"><span class="pin">1</span><strong>Ravi Kumar</strong> · 9xxxx-xxxxx · BLR</div>
+          <div class="controls">
+            <span class="primary">↻ RE-RUN</span>
+            <span>City: BLR</span>
+          </div>
+          <div class="block highlight"><span class="pin">2</span>⛔ 1 warning needs attention</div>
+          <div class="block"><span class="pin">3</span>Patient · Ravi (M, 38)</div>
+          <div class="block"><span class="pin">4</span>Detected tests · <strong>6</strong></div>
+          <div class="block highlight"><span class="pin">5</span>Notepad · add tests by hand</div>
+          <div class="block"><span class="pin">6</span>BOOK THESE — 2 items · ₹2,398</div>
+          <div class="block"><span class="pin">7</span>OMS check · CRM VERIFIED ✓</div>
+          <div class="block"><span class="pin">8</span>Outcome · Booked / Not Booked</div>
+        </div>
+        <div class="legend">
+          <div class="item"><div class="num">1</div><div><h4>Customer card</h4><p>Name, phone, and the detected city. Doubles as a sanity check — if the wrong customer is shown, you probably clicked the wrong chat.</p></div></div>
+          <div class="item"><div class="num">2</div><div><h4>The red warning bar</h4><p>Appears when something needs your eyes — a gender/age mismatch, an OMS booking difference, or a CRM check failure — and stays pinned while you scroll. Click the text to jump to the issue; click <b>ACKNOWLEDGE</b> once you've handled it. It never blocks you, but never ignore it.</p></div></div>
+          <div class="item"><div class="num">3</div><div><h4>Patient tabs</h4><p>One tab per patient the customer mentioned, each with its own cart and its own gender filter. You'll see this when someone says "tests for my mother and father."</p></div></div>
+          <div class="item"><div class="num">4</div><div><h4>Detected tests</h4><p>Chips showing every test copilot found — read them back verbatim when the customer asks "what did you get?" Anything that didn't resolve shows in <b>Unresolved</b> below — that's your cue to use the Notepad.</p></div></div>
+          <div class="item"><div class="num">5</div><div><h4>Agent Notepad</h4><p>Free-text box. This is where you type tests from a prescription image, from a voice note, or anything copilot missed in the chat. Multi-patient? Prefix the line with the name — <span class="inline-code">Priya: Vitamin D, CBC</span>. Entries survive re-runs — they re-merge automatically. Clear with <b>CLEAR</b> when the chat is done.</p></div></div>
+          <div class="item"><div class="num">6</div><div><h4>BOOK THESE</h4><p>The orange banner. This is the single source of truth for what goes into OMS. Ignore everything else if you're in a hurry — just book what's here.</p></div></div>
+          <div class="item"><div class="num">7</div><div><h4>OMS check + CRM verify</h4><p>Two automatic safety nets. While you book: it reads the OMS form in the other tab and diffs it live. After you book: paste the request ID in chat and it pulls the real order from CRM — <b>CRM VERIFIED</b> green means the order matches the asks; red lists exactly what was asked but not booked.</p></div></div>
+          <div class="item"><div class="num">8</div><div><h4>Outcome</h4><p>Booked / Not Booked + reason. This is how the tool learns which recommendations actually convert. Tag every chat.</p></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="actions">
+      <div class="sec-head"><div class="sec-num">05</div><h2>Eight actions you'll use every day.</h2></div>
+      <p class="lead">Memorise these and you've got the tool.</p>
+      <div class="actions">
+        <div class="action">
+          <div class="kicker">Action · 01</div>
+          <h3>↻ RE-RUN</h3>
+          <p>Copilot runs by itself when you open a chat or new messages land. RE-RUN forces a fresh pass — re-reads everything and rebuilds the cart in a few seconds.</p>
+          <div class="when"><b>Use when:</b> you changed the city, or you're not sure the panel caught the latest messages.</div>
+        </div>
+        <div class="action">
+          <div class="kicker">Action · 02</div>
+          <h3>Send Summary</h3>
+          <p>Pastes a pre-formatted message into the Freshchat reply box — tests, prices, total, turnaround time. For multi-patient chats the message is split by patient.</p>
+          <div class="when"><b>Use when:</b> the cart looks right and you want to share pricing with the customer.</div>
+        </div>
+        <div class="action">
+          <div class="kicker">Action · 03</div>
+          <h3>Agent Notepad</h3>
+          <p>Free-text test entry. This is how you feed in anything copilot can't read for itself. Entries stick across re-optimizes so you don't lose them.</p>
+          <div class="when"><b>Use when:</b> the customer sends a prescription image, sends a voice note, or mentions a test that didn't land in the cart. Never ask the customer to retype — type it in yourself.</div>
+        </div>
+        <div class="action">
+          <div class="kicker">Action · 04</div>
+          <h3>Choose Method</h3>
+          <p>Appears when a test has more than one methodology — ELISA vs Rapid, for example. Pick the one the customer wants; copilot re-optimizes against that choice.</p>
+          <div class="when"><b>Use when:</b> a yellow "choose method" card appears above the cart.</div>
+        </div>
+        <div class="action">
+          <div class="kicker">Action · 05</div>
+          <h3>Acknowledge warnings</h3>
+          <p>When the red bar appears at the top — demographic mismatch, OMS difference, CRM failure — click its text to jump to the issue, handle it, then click <b>ACKNOWLEDGE</b>. New warnings re-arm the bar automatically.</p>
+          <div class="when"><b>Use when:</b> the red bar is up. Handle it before you confirm anything in OMS.</div>
+        </div>
+        <div class="action">
+          <div class="kicker">Action · 06</div>
+          <h3>Paste the request ID</h3>
+          <p>After booking, paste the OMS request ID (e.g. BLR1003880) into the chat like you always do. Copilot picks it up, pulls the real order from CRM, and renders the CRM VERIFIED block — no clicks needed.</p>
+          <div class="when"><b>Use when:</b> every booking. It's the final "did I book what they asked?" check.</div>
+        </div>
+        <div class="action">
+          <div class="kicker">Action · 07</div>
+          <h3>OMS Check</h3>
+          <p>When OMS is open in another tab, the panel shows a side-by-side comparison of what you booked vs what was recommended. Green = match, red = mismatch.</p>
+          <div class="when"><b>Use when:</b> you've filled the OMS form and before you click Confirm.</div>
+        </div>
+        <div class="action">
+          <div class="kicker">Action · 08</div>
+          <h3>Outcome tagging</h3>
+          <p>One click — Booked or Not Booked. If Not Booked, pick a reason (Price / Availability / Competitor / etc.) and submit. No free-text needed.</p>
+          <div class="when"><b>Use when:</b> the conversation has reached a decision — don't leave chats un-tagged.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="scenarios">
+      <div class="sec-head"><div class="sec-num">06</div><h2>Common scenarios.</h2></div>
+      <p class="lead">Real chats. Each one takes about a minute with copilot.</p>
+      <div class="scenarios">
+
+        <div class="scenario">
+          <div class="case">"Can you send tests for my mother and father?"</div>
+          <h4>Multi-patient chat</h4>
+          <ol>
+            <li>The panel runs by itself as the messages arrive.</li>
+            <li>Two patient tabs appear at the top — one per person.</li>
+            <li>Click each tab to review their cart separately.</li>
+            <li>Send Summary — the message is split by patient automatically.</li>
+            <li>Book each patient's items separately in OMS.</li>
+          </ol>
+        </div>
+
+        <div class="scenario">
+          <div class="case">Customer sends a photo of a prescription.</div>
+          <h4>Prescription image</h4>
+          <ol>
+            <li>A yellow nudge appears — copilot cannot read images.</li>
+            <li>Open the image and read the tests off it yourself.</li>
+            <li>Type each test into the <b>Agent Notepad</b> → RE-OPTIMIZE WITH NOTES.</li>
+            <li>Don't ask the customer to retype — that's your job now.</li>
+          </ol>
+        </div>
+
+        <div class="scenario">
+          <div class="case">Customer sends a voice note.</div>
+          <h4>Voice note</h4>
+          <ol>
+            <li>A yellow nudge appears — copilot cannot hear audio.</li>
+            <li>Play the voice note and listen for test names.</li>
+            <li>Type every test you hear into the <b>Agent Notepad</b> → RE-OPTIMIZE WITH NOTES.</li>
+            <li>Your ears are the source of truth — there is no auto-transcription.</li>
+          </ol>
+        </div>
+
+        <div class="scenario">
+          <div class="case">You're juggling three chats at once.</div>
+          <h4>Switching between chats</h4>
+          <ol>
+            <li>Click any conversation in Freshchat.</li>
+            <li>Copilot auto-switches to that chat's state.</li>
+            <li>No cross-contamination — each chat has its own Notepad, cart, and outcome.</li>
+            <li>Click back to the first chat → its state returns exactly as you left it.</li>
+          </ol>
+        </div>
+
+        <div class="scenario">
+          <div class="case">"Actually I'm in Mumbai, not Bangalore."</div>
+          <h4>City change mid-chat</h4>
+          <ol>
+            <li>Change the city selector to MUM.</li>
+            <li>The panel re-runs by itself — prices update to Mumbai rates.</li>
+            <li>Send a fresh summary; the old one is stale.</li>
+          </ol>
+        </div>
+
+        <div class="scenario">
+          <div class="case">Customer names a specific package by name.</div>
+          <h4>Customer-named package</h4>
+          <ol>
+            <li>Copilot respects the choice and keeps the named package in the cart.</li>
+            <li>If the named package is bloated (too many extras), a yellow warning appears.</li>
+            <li>Read the warning out to the customer and confirm.</li>
+            <li>If they still want it — book it. If not, clear the Notepad entry and RE-RUN.</li>
+          </ol>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="sec" id="flags">
+      <div class="sec-head"><div class="sec-num">07</div><h2>Red flags. <em>When to stop and fix.</em></h2></div>
+      <p class="lead">If you see any of these, don't power through. Fix the underlying thing first.</p>
+      <div class="flags">
+
+        <div class="flag">
+          <div class="sig">Wrong browser</div>
+          <h3>You're on Edge, not Chrome.</h3>
+          <p>Extension doesn't exist on Edge. If a shared link opened a page of raw JSON, you're on the API directly — that's what "pipeline 403" looks like.</p>
+          <p><b>Fix:</b> open Chrome. Paste the conversation URL there.</p>
+        </div>
+
+        <div class="flag">
+          <div class="sig">Wrong city</div>
+          <h3>The city selector is stale.</h3>
+          <p>Prices and availability change by city. If you optimized in BLR but the customer is in MUM, everything downstream is wrong.</p>
+          <p><b>Fix:</b> change the city — the panel re-runs by itself — then send a fresh summary.</p>
+        </div>
+
+        <div class="flag">
+          <div class="sig">Status dot red</div>
+          <h3>Server is degraded or down.</h3>
+          <p>Red dot top-right means either the API is unreachable or an upstream sheet failed to load. Matching will be quietly worse in the second case.</p>
+          <p><b>Fix:</b> wait a minute, hit Refresh. If it stays red for more than two or three minutes, message your team lead.</p>
+        </div>
+
+        <div class="flag">
+          <div class="sig">Signed out</div>
+          <h3>The red SIGN IN REQUIRED banner is up.</h3>
+          <p>Your copilot sign-in expired (it lasts 7 days). Until you sign back in, the panel can't read conversations and looks stuck.</p>
+          <p><b>Fix:</b> click SIGN IN on the banner → sign in at app.example.org with your @ops.example.org account. The banner clears itself within ~20 seconds.</p>
+        </div>
+
+        <div class="flag">
+          <div class="sig">Missing tests</div>
+          <h3>A test the customer asked for isn't in the cart.</h3>
+          <p>Usually one of three causes: an uncommon spoken form ("RA factor", "viral markers"), a handwritten prescription image, or a test not available in the selected city.</p>
+          <p><b>Fix:</b> type it into the Notepad. If it still doesn't resolve, check the Not Available list before promising the customer.</p>
+        </div>
+
+        <div class="flag">
+          <div class="sig">OMS mismatch</div>
+          <h3>The OMS check is red.</h3>
+          <p>You booked something different from the recommendation. Could be right (you deliberately overrode), could be wrong (fat-finger in OMS).</p>
+          <p><b>Fix:</b> read the mismatch list before hitting Confirm. If you meant to override, proceed; otherwise fix the OMS line.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="sec" id="trouble">
+      <div class="sec-head"><div class="sec-num">08</div><h2>Troubleshooting.</h2></div>
+      <p class="lead">The common faults and their fixes, in one place.</p>
+      <table class="trouble">
+        <thead>
+          <tr><th>Symptom</th><th>What to do</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Red SIGN IN REQUIRED banner at the top</td><td>Sign in at app.example.org with your @ops.example.org account. Lasts 7 days; the banner clears itself.</td></tr>
+          <tr><td>Side panel says "Open a Freshchat conversation"</td><td>Click a chat in Freshchat. The panel is waiting for one to be selected.</td></tr>
+          <tr><td>Copilot toolbar icon missing from toolbar</td><td>Click the puzzle-piece in Chrome. Find Support AI Agent Copilot. Pin it.</td></tr>
+          <tr><td>Status dot is red and stays red</td><td>Wait a minute, click Refresh. Still red after 2–3 min? Message your team lead.</td></tr>
+          <tr><td>Wrong tests detected</td><td>Check the city. Then ↻ RE-RUN. If still wrong, use the Notepad.</td></tr>
+          <tr><td>Tests missing that the customer clearly asked for</td><td>Type them into the Notepad → RE-OPTIMIZE WITH NOTES. If they still don't resolve, check Not Available and the city.</td></tr>
+          <tr><td>Panel works at home but not in the office</td><td>Some office networks block app.example.org. Test: open http://localhost:3002 in a tab. If it won't load, ask IT to allow it.</td></tr>
+          <tr><td>Send Summary doesn't paste</td><td>Make sure the Freshchat reply box is visible and focused. Minimized reply boxes break the paste.</td></tr>
+          <tr><td>Panel is too narrow</td><td>Drag the left edge of the panel to the left. Chrome remembers the width.</td></tr>
+          <tr><td>Prices look wrong</td><td>Verify city. 90% of "wrong price" reports are city mismatches.</td></tr>
+          <tr><td>"Pipeline 403" or a page of raw JSON</td><td>You're on Edge or you opened the API URL directly. Use Chrome and open Freshchat, not the API.</td></tr>
+          <tr><td>Extension disappeared after a Chrome restart</td><td><span class="inline-code">chrome://extensions</span> → check it's enabled. If it's gone entirely, reload unpacked from the same folder.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="pullquote">
+        Three out of four tickets that come in as "copilot is broken" are actually the wrong browser, the wrong city, or an unpinned extension.
+        <cite>— Team lead, running issue log</cite>
+      </div>
+    </section>
+
+    <section class="sec" id="updates">
+      <div class="sec-head"><div class="sec-num">09</div><h2>Getting updates.</h2></div>
+      <div class="row-2">
+        <div>
+          <h3>When a new version ships</h3>
+          <p>The side panel shows a yellow update banner at the top. It does NOT block you — keep working — but upgrade the same day: old versions ship known bugs. <b>Files first, reload second</b> — clicking ↻ without the new files changes nothing.</p>
+          <ol style="color: var(--ink-2); padding-left: 20px; margin: 18px 0 0;">
+            <li>Your team lead shares a new ZIP.</li>
+            <li>Unzip to the same folder as before (overwrite).</li>
+            <li>Open <span class="inline-code">chrome://extensions</span>.</li>
+            <li>Click the ↻ Refresh icon on the Agent Copilot card.</li>
+            <li>Re-open the side panel. The version label top-right should match what the server expects.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>Where the version label lives</h3>
+          <p>Next to the header title, in small mono text: <span class="inline-code">v5.0.3</span>. If support asks what build you're running, read it from here.</p>
+          <p style="margin-top: 18px; color: var(--ink-muted); font-size: 14.5px;">You don't need to reinstall. The Refresh icon in Chrome picks up the new files as long as you unzipped over the top of the old folder.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="help">
+      <div class="sec-head"><div class="sec-num">10</div><h2>Getting help.</h2></div>
+      <p class="lead">Everything else — stuck, confused, something weird is happening — ping your team lead or Mohan.</p>
+      <div class="row-2">
+        <div>
+          <h3>Before you ask</h3>
+          <p style="color: var(--ink-2);">Check this list first. It resolves most reports.</p>
+          <ol style="color: var(--ink-2); padding-left: 20px; margin: 14px 0 0;">
+            <li>Is the browser Chrome? (Not Edge.)</li>
+            <li>Is the red SIGN IN banner up? Sign in first.</li>
+            <li>Is the city right?</li>
+            <li>Did you ↻ RE-RUN after the customer added the new test?</li>
+            <li>Is the extension pinned and the status dot green?</li>
+          </ol>
+        </div>
+        <div>
+          <h3>When you ask</h3>
+          <p style="color: var(--ink-2);">Send three things so the fix is fast:</p>
+          <ul style="color: var(--ink-2); padding-left: 20px; margin: 14px 0 0; list-style: none;">
+            <li style="display: flex; gap: 10px; margin: 6px 0;"><span class="tiny" style="color: var(--clay); padding-top: 3px;">01</span>The Freshchat conversation URL.</li>
+            <li style="display: flex; gap: 10px; margin: 6px 0;"><span class="tiny" style="color: var(--clay); padding-top: 3px;">02</span>The version label from the top-right of the panel.</li>
+            <li style="display: flex; gap: 10px; margin: 6px 0;"><span class="tiny" style="color: var(--clay); padding-top: 3px;">03</span>A screenshot of the panel as it looked when the problem happened.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-foot">
+      <div class="mark"><span class="dot"></span>Agent Copilot · NorthstarOps</div>
+      <div>Built for live support & inside-sales teams</div>
+    </footer>
+
+  </main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support AI Agent Copilot — Analytics Dashboard</title>
+<style>
+/* ================================================================
+   Analytics Dashboard — Dark theme matching sidepanel
+   Typography: JetBrains Mono for data, system UI for labels
+   Layout: Responsive grid, CSS-only charts, no external deps
+   ================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-0: #08080c;
+  --bg-1: #0e0e14;
+  --bg-2: #15151e;
+  --bg-3: #1c1c28;
+  --bg-4: #242432;
+  --border: #2a2a3a;
+  --border-subtle: #1e1e2c;
+
+  --t1: #f0f0f4;
+  --t2: #a0a0b8;
+  --t3: #686880;
+  --t4: #44445a;
+
+  --orange: #FF6B35;
+  --orange-dim: rgba(255, 107, 53, 0.12);
+  --orange-glow: rgba(255, 107, 53, 0.25);
+
+  --green: #22c55e;
+  --green-dim: rgba(34, 197, 94, 0.10);
+  --green-border: rgba(34, 197, 94, 0.30);
+  --yellow: #eab308;
+  --yellow-dim: rgba(234, 179, 8, 0.10);
+  --yellow-border: rgba(234, 179, 8, 0.30);
+  --red: #ef4444;
+  --red-dim: rgba(239, 68, 68, 0.10);
+  --red-border: rgba(239, 68, 68, 0.30);
+  --blue: #3b82f6;
+  --blue-dim: rgba(59, 130, 246, 0.10);
+  --blue-border: rgba(59, 130, 246, 0.30);
+
+  --font-data: 'JetBrains Mono', 'SF Mono', 'Cascadia Code', monospace;
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --radius: 6px;
+  --radius-lg: 10px;
+
+  --max-w: 1440px;
+  --gap: 16px;
+}
+
+html, body {
+  min-height: 100vh;
+  background: var(--bg-0);
+  color: var(--t1);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---- Layout Shell ---- */
+
+.shell {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 24px var(--gap);
+}
+
+/* ---- Header ---- */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--orange);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  color: #fff;
+  font-family: var(--font-data);
+  flex-shrink: 0;
+}
+
+.header h1 {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--t1);
+  letter-spacing: -0.3px;
+}
+
+.header h1 span {
+  color: var(--t3);
+  font-weight: 400;
+  font-size: 14px;
+  margin-left: 8px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.period-btn {
+  padding: 6px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-2);
+  color: var(--t2);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.period-btn:hover {
+  border-color: var(--orange);
+  color: var(--t1);
+}
+
+.period-btn.active {
+  background: var(--orange-dim);
+  border-color: var(--orange);
+  color: var(--orange);
+  font-weight: 500;
+}
+
+.refresh-indicator {
+  font-size: 11px;
+  color: var(--t4);
+  font-family: var(--font-data);
+}
+
+/* ---- Section Container ---- */
+
+.section {
+  margin-bottom: 24px;
+}
+
+.section-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--t3);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  margin-bottom: 12px;
+  padding-left: 2px;
+}
+
+/* ---- KPI Cards ---- */
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--gap);
+}
+
+.kpi-card {
+  background: var(--bg-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--orange);
+  opacity: 0.5;
+}
+
+.kpi-label {
+  font-size: 11px;
+  color: var(--t3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.kpi-value {
+  font-family: var(--font-data);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--t1);
+  line-height: 1.1;
+}
+
+.kpi-sub {
+  font-family: var(--font-data);
+  font-size: 11px;
+  color: var(--t3);
+  margin-top: 4px;
+}
+
+/* ---- Two-column layout ---- */
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+}
+
+@media (max-width: 900px) {
+  .two-col { grid-template-columns: 1fr; }
+}
+
+/* ---- Card ---- */
+
+.card {
+  background: var(--bg-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  min-height: 120px;
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--t1);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title .badge {
+  font-family: var(--font-data);
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 100px;
+  background: var(--orange-dim);
+  color: var(--orange);
+  font-weight: 500;
+}
+
+/* ---- Funnel ---- */
+
+.funnel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.funnel-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.funnel-bar-wrap {
+  flex: 1;
+  height: 32px;
+  background: var(--bg-3);
+  border-radius: var(--radius);
+  overflow: hidden;
+  position: relative;
+}
+
+.funnel-bar {
+  height: 100%;
+  border-radius: var(--radius);
+  transition: width 0.6s ease;
+  min-width: 2px;
+}
+
+.funnel-bar.orange { background: var(--orange); }
+.funnel-bar.blue { background: var(--blue); }
+.funnel-bar.green { background: var(--green); }
+.funnel-bar.yellow { background: var(--yellow); }
+.funnel-bar.red { background: var(--red); }
+
+.funnel-label {
+  width: 140px;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--t2);
+  text-align: right;
+}
+
+.funnel-count {
+  width: 60px;
+  flex-shrink: 0;
+  font-family: var(--font-data);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--t1);
+}
+
+.funnel-pct {
+  width: 48px;
+  flex-shrink: 0;
+  font-family: var(--font-data);
+  font-size: 11px;
+  color: var(--t3);
+  text-align: right;
+}
+
+/* ---- Horizontal Bar Chart ---- */
+
+.hbar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hbar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hbar-label {
+  width: 180px;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--t2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+}
+
+.hbar-track {
+  flex: 1;
+  height: 22px;
+  background: var(--bg-3);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.hbar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--orange);
+  transition: width 0.4s ease;
+  min-width: 2px;
+}
+
+.hbar-fill.red { background: var(--red); }
+.hbar-fill.green { background: var(--green); }
+.hbar-fill.blue { background: var(--blue); }
+.hbar-fill.yellow { background: var(--yellow); }
+
+.hbar-count {
+  width: 50px;
+  flex-shrink: 0;
+  font-family: var(--font-data);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--t1);
+}
+
+/* ---- Data Table ---- */
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.data-table thead th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--t3);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: color 0.15s;
+}
+
+.data-table thead th:hover {
+  color: var(--orange);
+}
+
+.data-table thead th.sorted-asc::after {
+  content: ' \25B2';
+  font-size: 9px;
+}
+
+.data-table thead th.sorted-desc::after {
+  content: ' \25BC';
+  font-size: 9px;
+}
+
+.data-table tbody td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--t2);
+  font-family: var(--font-data);
+  font-size: 12px;
+}
+
+.data-table tbody tr:hover td {
+  background: var(--bg-2);
+}
+
+.data-table .num {
+  text-align: right;
+}
+
+/* Conversion rate badges */
+.cvr-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 100px;
+  font-family: var(--font-data);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cvr-green {
+  background: var(--green-dim);
+  color: var(--green);
+  border: 1px solid var(--green-border);
+}
+
+.cvr-yellow {
+  background: var(--yellow-dim);
+  color: var(--yellow);
+  border: 1px solid var(--yellow-border);
+}
+
+.cvr-red {
+  background: var(--red-dim);
+  color: var(--red);
+  border: 1px solid var(--red-border);
+}
+
+/* ---- Gap highlight ---- */
+.gap-high {
+  background: var(--red-dim);
+}
+
+.gap-cities {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--t3);
+}
+
+/* ---- Timing bars ---- */
+
+.timing-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.timing-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.timing-label {
+  width: 60px;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--t2);
+  font-family: var(--font-data);
+}
+
+.timing-bar-wrap {
+  flex: 1;
+  height: 28px;
+  background: var(--bg-3);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.timing-bar {
+  height: 100%;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-family: var(--font-data);
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+  transition: width 0.5s ease;
+  min-width: 40px;
+}
+
+.timing-bar.fast { background: var(--green); }
+.timing-bar.medium { background: var(--yellow); }
+.timing-bar.slow { background: var(--red); }
+
+/* ---- Feature Usage ---- */
+
+.usage-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 600px) {
+  .usage-grid { grid-template-columns: 1fr; }
+}
+
+.usage-item {
+  background: var(--bg-2);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  border: 1px solid var(--border-subtle);
+}
+
+.usage-item-label {
+  font-size: 11px;
+  color: var(--t3);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 4px;
+}
+
+.usage-item-value {
+  font-family: var(--font-data);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--t1);
+}
+
+.usage-item-sub {
+  font-family: var(--font-data);
+  font-size: 11px;
+  color: var(--t3);
+  margin-top: 2px;
+}
+
+.usage-bar-track {
+  margin-top: 8px;
+  height: 4px;
+  background: var(--bg-4);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.usage-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.4s;
+}
+
+.usage-bar-fill.green { background: var(--green); }
+.usage-bar-fill.red { background: var(--red); }
+.usage-bar-fill.orange { background: var(--orange); }
+.usage-bar-fill.blue { background: var(--blue); }
+
+/* ---- Spinner ---- */
+
+.spinner-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 80px;
+  color: var(--t4);
+  font-size: 12px;
+  gap: 8px;
+}
+
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--orange);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---- Error state ---- */
+
+.error-state {
+  padding: 16px;
+  background: var(--red-dim);
+  border: 1px solid var(--red-border);
+  border-radius: var(--radius);
+  color: var(--red);
+  font-size: 12px;
+  font-family: var(--font-data);
+}
+
+/* ---- Empty state ---- */
+
+.empty-state {
+  padding: 24px;
+  text-align: center;
+  color: var(--t4);
+  font-size: 13px;
+}
+
+/* ---- Print styles ---- */
+
+@media print {
+  :root {
+    --bg-0: #ffffff;
+    --bg-1: #f8f8fa;
+    --bg-2: #f0f0f4;
+    --bg-3: #e8e8ee;
+    --bg-4: #d8d8e0;
+    --border: #ccccdd;
+    --border-subtle: #dddde8;
+    --t1: #1a1a2e;
+    --t2: #44445a;
+    --t3: #686880;
+    --t4: #a0a0b8;
+  }
+
+  body {
+    background: #fff;
+    color: #1a1a2e;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .controls { display: none; }
+
+  .card, .kpi-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .shell { max-width: 100%; padding: 12px; }
+}
+</style>
+</head>
+<body>
+<div class="shell" id="app"></div>
+
+<script>
+/* ================================================================
+   Support AI Agent Copilot — Analytics Dashboard
+   Pure vanilla JS, no dependencies, el() DOM helper pattern
+   ================================================================ */
+'use strict';
+
+// ---- DOM Helper ----
+
+function el(tag, attrs, children) {
+  var node = document.createElement(tag);
+  if (attrs) {
+    for (var k in attrs) {
+      if (k === 'className') node.className = attrs[k];
+      else if (k === 'textContent') node.textContent = attrs[k];
+      else if (k.startsWith('on') && typeof attrs[k] === 'function') {
+        node.addEventListener(k.slice(2).toLowerCase(), attrs[k]);
+      } else {
+        node.setAttribute(k, attrs[k]);
+      }
+    }
+  }
+  if (children) {
+    if (!Array.isArray(children)) children = [children];
+    for (var i = 0; i < children.length; i++) {
+      var c = children[i];
+      if (c == null) continue;
+      if (typeof c === 'string' || typeof c === 'number') {
+        node.appendChild(document.createTextNode(String(c)));
+      } else {
+        node.appendChild(c);
+      }
+    }
+  }
+  return node;
+}
+
+// ---- State ----
+
+var state = {
+  period: 7,
+  lastRefresh: null,
+  refreshTimer: null,
+  data: {},
+  sortState: {}
+};
+
+// ---- API Fetch ----
+
+function api(path, queryDays) {
+  var url = '/api/report/' + path;
+  if (queryDays != null) {
+    url += (url.includes('?') ? '&' : '?') + 'days=' + queryDays;
+  }
+  return fetch(url).then(function(r) {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  });
+}
+
+// ---- Formatters ----
+
+function fmt(n) {
+  if (n == null || isNaN(n)) return '--';
+  return Number(n).toLocaleString('en-IN');
+}
+
+function fmtRupee(n) {
+  if (n == null || isNaN(n)) return '--';
+  return '\u20B9' + Number(n).toLocaleString('en-IN');
+}
+
+function fmtPct(n) {
+  if (n == null || isNaN(n)) return '--';
+  return Math.round(n) + '%';
+}
+
+function fmtMs(ms) {
+  if (ms == null || isNaN(ms)) return '--';
+  if (ms < 1000) return Math.round(ms) + 'ms';
+  return (ms / 1000).toFixed(1) + 's';
+}
+
+function cvrClass(pct) {
+  if (pct == null) return 'cvr-red';
+  if (pct >= 50) return 'cvr-green';
+  if (pct >= 30) return 'cvr-yellow';
+  return 'cvr-red';
+}
+
+function timingClass(ms) {
+  if (ms < 3000) return 'fast';
+  if (ms < 8000) return 'medium';
+  return 'slow';
+}
+
+// ---- Section Renderers ----
+
+function spinner() {
+  return el('div', { className: 'spinner-wrap' }, [
+    el('div', { className: 'spinner' }),
+    el('span', { textContent: 'Loading...' })
+  ]);
+}
+
+function errorBox(msg) {
+  return el('div', { className: 'error-state' }, 'Failed to load: ' + msg);
+}
+
+function emptyBox(msg) {
+  return el('div', { className: 'empty-state' }, msg || 'No data for this period.');
+}
+
+// ---- Header ----
+
+function renderHeader(root) {
+  var hdr = el('div', { className: 'header' }, [
+    el('div', { className: 'header-left' }, [
+      el('div', { className: 'logo' }, 'ORG'),
+      el('h1', null, [
+        document.createTextNode('Agent Copilot'),
+        el('span', { textContent: 'Analytics' })
+      ])
+    ]),
+    el('div', { className: 'controls' }, [
+      periodButton('Today', 1),
+      periodButton('7 Days', 7),
+      periodButton('30 Days', 30),
+      el('span', { className: 'refresh-indicator', id: 'refresh-ts' })
+    ])
+  ]);
+  root.appendChild(hdr);
+}
+
+function periodButton(label, days) {
+  return el('button', {
+    className: 'period-btn' + (state.period === days ? ' active' : ''),
+    textContent: label,
+    onClick: function() {
+      state.period = days;
+      loadAll();
+    }
+  });
+}
+
+// ---- KPI Cards ----
+
+function renderKPISection(root) {
+  var sec = el('div', { className: 'section', id: 'sec-kpi' });
+  sec.appendChild(el('div', { className: 'section-title' }, 'Key Metrics'));
+  var grid = el('div', { className: 'kpi-grid', id: 'kpi-grid' });
+  grid.appendChild(spinner());
+  sec.appendChild(grid);
+  root.appendChild(sec);
+}
+
+function populateKPI(daily, weekly, funnel) {
+  var grid = document.getElementById('kpi-grid');
+  if (!grid) return;
+  grid.textContent = '';
+
+  var todayOpt = 0, cvr = 0, avgCart = 0, totalSaved = 0, resRate = 0, bookingChecks = 0;
+
+  if (daily) {
+    todayOpt = (daily.optimization && daily.optimization.totalOptimizations) || 0;
+    resRate = (daily.optimization && daily.optimization.avgResolutionRate) || 0;
+    bookingChecks = (daily.dpmo && daily.dpmo.bookingChecks) || 0;
+  }
+
+  if (weekly) {
+    cvr = (weekly.funnel && weekly.funnel.conversionRate) || 0;
+    avgCart = (weekly.savings && weekly.savings.avgCart) || 0;
+    totalSaved = (weekly.savings && weekly.savings.totalSaved) || 0;
+  }
+
+  if (funnel) {
+    if (funnel.conversionRates && funnel.conversionRates.overallConversion != null) {
+      cvr = funnel.conversionRates.overallConversion;
+    }
+    if (funnel.revenue) {
+      avgCart = funnel.revenue.avgBookingValue || avgCart;
+      totalSaved = funnel.revenue.totalSaved || totalSaved;
+    }
+  }
+
+  var cards = [
+    { label: 'Optimizations (today)', value: fmt(todayOpt), sub: '' },
+    { label: 'Conversion Rate', value: fmtPct(cvr), sub: state.period + 'd period' },
+    { label: 'Avg Cart Value', value: fmtRupee(avgCart), sub: '' },
+    { label: 'Total Savings', value: fmtRupee(totalSaved), sub: state.period + 'd cumulative' },
+    { label: 'Resolution Rate', value: fmtPct(resRate), sub: 'today' },
+    { label: 'Booking Checks (today)', value: fmt(bookingChecks), sub: '' }
+  ];
+
+  cards.forEach(function(c) {
+    var card = el('div', { className: 'kpi-card' }, [
+      el('div', { className: 'kpi-label' }, c.label),
+      el('div', { className: 'kpi-value' }, c.value),
+      c.sub ? el('div', { className: 'kpi-sub' }, c.sub) : null
+    ]);
+    grid.appendChild(card);
+  });
+}
+
+// ---- Conversion Funnel ----
+
+function renderFunnelSection(root) {
+  var sec = el('div', { className: 'section' });
+  sec.appendChild(el('div', { className: 'section-title' }, 'Conversion Funnel'));
+  var row = el('div', { className: 'two-col' });
+  row.appendChild(el('div', { className: 'card', id: 'card-funnel' }, [
+    el('div', { className: 'card-title' }, 'Pipeline Funnel'),
+    spinner()
+  ]));
+  row.appendChild(el('div', { className: 'card', id: 'card-ncr' }, [
+    el('div', { className: 'card-title' }, 'Non-Conversion Reasons'),
+    spinner()
+  ]));
+  sec.appendChild(row);
+  root.appendChild(sec);
+}
+
+function populateFunnel(funnel, weekly) {
+  var wrap = document.getElementById('card-funnel');
+  if (!wrap) return;
+  wrap.textContent = '';
+  wrap.appendChild(el('div', { className: 'card-title' }, 'Pipeline Funnel'));
+
+  var steps = [];
+
+  if (funnel && funnel.funnel) {
+    var f = funnel.funnel;
+    steps = [
+      { label: 'Conversations', count: f.conversationsOpened || 0, color: 'orange' },
+      { label: 'Pipeline Started', count: f.pipelineStarted || 0, color: 'blue' },
+      { label: 'Optimized', count: f.optimizationsRun || 0, color: 'blue' },
+      { label: 'Copied for OMS', count: f.copiedForOMS || 0, color: 'yellow' },
+      { label: 'Outcome Tagged', count: f.outcomeTagged || 0, color: 'yellow' },
+      { label: 'Booked', count: f.booked || 0, color: 'green' },
+      { label: 'Not Booked', count: f.notBooked || 0, color: 'red' }
+    ];
+  } else if (weekly && weekly.funnel) {
+    var w = weekly.funnel;
+    steps = [
+      { label: 'Optimizations', count: w.totalOptimizations || 0, color: 'orange' },
+      { label: 'Outcomes Tagged', count: w.totalOutcomes || 0, color: 'blue' },
+      { label: 'Booked', count: w.booked || 0, color: 'green' },
+      { label: 'Not Booked', count: w.notBooked || 0, color: 'red' }
+    ];
+  }
+
+  if (steps.length === 0) {
+    wrap.appendChild(emptyBox('No funnel data available.'));
+    return;
+  }
+
+  var maxCount = Math.max.apply(null, steps.map(function(s) { return s.count; })) || 1;
+  var funnelEl = el('div', { className: 'funnel' });
+
+  steps.forEach(function(s) {
+    var pct = Math.round((s.count / maxCount) * 100);
+    funnelEl.appendChild(el('div', { className: 'funnel-step' }, [
+      el('div', { className: 'funnel-label' }, s.label),
+      el('div', { className: 'funnel-bar-wrap' }, [
+        el('div', { className: 'funnel-bar ' + s.color, style: 'width:' + pct + '%' })
+      ]),
+      el('div', { className: 'funnel-count' }, fmt(s.count)),
+      el('div', { className: 'funnel-pct' }, pct + '%')
+    ]));
+  });
+
+  wrap.appendChild(funnelEl);
+}
+
+function populateNonConversion(funnel, weekly, nonConv) {
+  var wrap = document.getElementById('card-ncr');
+  if (!wrap) return;
+  wrap.textContent = '';
+  wrap.appendChild(el('div', { className: 'card-title' }, 'Non-Conversion Reasons'));
+
+  var reasons = [];
+
+  if (nonConv && nonConv.reasons && nonConv.reasons.length > 0) {
+    reasons = nonConv.reasons;
+  } else if (funnel && funnel.nonConversionReasons && funnel.nonConversionReasons.length > 0) {
+    reasons = funnel.nonConversionReasons;
+  } else if (weekly && weekly.nonConversionReasons && weekly.nonConversionReasons.length > 0) {
+    reasons = weekly.nonConversionReasons;
+  }
+
+  if (reasons.length === 0) {
+    wrap.appendChild(emptyBox('No non-conversion data yet.'));
+    return;
+  }
+
+  var maxCount = Math.max.apply(null, reasons.map(function(r) { return r.count; })) || 1;
+  var list = el('div', { className: 'hbar-list' });
+
+  reasons.slice(0, 10).forEach(function(r) {
+    var pct = Math.round((r.count / maxCount) * 100);
+    list.appendChild(el('div', { className: 'hbar-row' }, [
+      el('div', { className: 'hbar-label', title: r.reason }, r.reason),
+      el('div', { className: 'hbar-track' }, [
+        el('div', { className: 'hbar-fill red', style: 'width:' + pct + '%' })
+      ]),
+      el('div', { className: 'hbar-count' }, fmt(r.count))
+    ]));
+  });
+
+  wrap.appendChild(list);
+}
+
+// ---- City Performance Table ----
+
+function renderCitySection(root) {
+  var sec = el('div', { className: 'section' });
+  sec.appendChild(el('div', { className: 'section-title' }, 'City Performance'));
+  sec.appendChild(el('div', { className: 'card', id: 'card-city' }, [
+    el('div', { className: 'card-title' }, [
+      document.createTextNode('City Breakdown'),
+      el('span', { className: 'badge', textContent: 'sortable' })
+    ]),
+    spinner()
+  ]));
+  root.appendChild(sec);
+}
+
+function populateCity(funnel, weekly) {
+  var wrap = document.getElementById('card-city');
+  if (!wrap) return;
+  wrap.textContent = '';
+  wrap.appendChild(el('div', { className: 'card-title' }, [
+    document.createTextNode('City Breakdown'),
+    el('span', { className: 'badge', textContent: 'sortable' })
+  ]));
+
+  var cities = [];
+
+  if (funnel && funnel.cityBreakdown && funnel.cityBreakdown.length > 0) {
+    cities = funnel.cityBreakdown.map(function(c) {
+      return {
+        city: c.city,
+        optimizations: (c.booked || 0) + (c.notBooked || 0),
+        booked: c.booked || 0,
+        notBooked: c.notBooked || 0,
+        conversionRate: c.conversionRate || 0,
+        avgCart: c.revenue && c.booked ? Math.round(c.revenue / c.booked) : 0
+      };
+    });
+  } else if (weekly && weekly.cityBreakdown && weekly.cityBreakdown.length > 0) {
+    cities = weekly.cityBreakdown;
+  }
+
+  if (cities.length === 0) {
+    wrap.appendChild(emptyBox('No city data available.'));
+    return;
+  }
+
+  var columns = [
+    { key: 'city', label: 'City', numeric: false },
+    { key: 'optimizations', label: 'Optimizations', numeric: true },
+    { key: 'booked', label: 'Booked', numeric: true },
+    { key: 'notBooked', label: 'Not Booked', numeric: true },
+    { key: 'conversionRate', label: 'Conversion %', numeric: true },
+    { key: 'avgCart', label: 'Avg Cart', numeric: true }
+  ];
+
+  var sortKey = state.sortState.city_key || 'optimizations';
+  var sortDir = state.sortState.city_dir || 'desc';
+
+  function sortCities() {
+    cities.sort(function(a, b) {
+      var va = a[sortKey], vb = b[sortKey];
+      if (typeof va === 'string') {
+        return sortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+      }
+      return sortDir === 'asc' ? va - vb : vb - va;
+    });
+  }
+
+  sortCities();
+
+  var table = el('table', { className: 'data-table' });
+  var thead = el('thead');
+  var headerRow = el('tr');
+
+  columns.forEach(function(col) {
+    var thClass = '';
+    if (sortKey === col.key) thClass = sortDir === 'asc' ? 'sorted-asc' : 'sorted-desc';
+    var th = el('th', {
+      className: thClass + (col.numeric ? ' num' : ''),
+      textContent: col.label,
+      onClick: function() {
+        if (state.sortState.city_key === col.key) {
+          state.sortState.city_dir = state.sortState.city_dir === 'asc' ? 'desc' : 'asc';
+        } else {
+          state.sortState.city_key = col.key;
+          state.sortState.city_dir = 'desc';
+        }
+        populateCity(funnel, weekly);
+      }
+    });
+    headerRow.appendChild(th);
+  });
+
+  thead.appendChild(headerRow);
+  table.appendChild(thead);
+
+  var tbody = el('tbody');
+  cities.forEach(function(c) {
+    var tr = el('tr');
+
+    tr.appendChild(el('td', { textContent: c.city }));
+    tr.appendChild(el('td', { className: 'num', textContent: fmt(c.optimizations) }));
+    tr.appendChild(el('td', { className: 'num', textContent: fmt(c.booked) }));
+    tr.appendChild(el('td', { className: 'num', textContent: fmt(c.notBooked) }));
+
+    var cvrTd = el('td', { className: 'num' });
+    cvrTd.appendChild(el('span', {
+      className: 'cvr-badge ' + cvrClass(c.conversionRate),
+      textContent: fmtPct(c.conversionRate)
+    }));
+    tr.appendChild(cvrTd);
+
+    tr.appendChild(el('td', { className: 'num', textContent: fmtRupee(c.avgCart) }));
+    tbody.appendChild(tr);
+  });
+
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+}
+
+// ---- Top Tests + Demand Gaps row ----
+
+function renderTestsGapsSection(root) {
+  var sec = el('div', { className: 'section' });
+  sec.appendChild(el('div', { className: 'section-title' }, 'Demand Analysis'));
+  var row = el('div', { className: 'two-col' });
+  row.appendChild(el('div', { className: 'card', id: 'card-tests' }, [
+    el('div', { className: 'card-title' }, 'Top Requested Tests'),
+    spinner()
+  ]));
+  row.appendChild(el('div', { className: 'card', id: 'card-gaps' }, [
+    el('div', { className: 'card-title' }, 'Demand Gaps (Unresolved)'),
+    spinner()
+  ]));
+  sec.appendChild(row);
+  root.appendChild(sec);
+}
+
+function populateTopTests(weekly, heatmap) {
+  var wrap = document.getElementById('card-tests');
+  if (!wrap) return;
+  wrap.textContent = '';
+  wrap.appendChild(el('div', { className: 'card-title' }, 'Top Requested Tests'));
+
+  var tests = [];
+
+  if (heatmap && heatmap.matrix && heatmap.matrix.length > 0) {
+    tests = heatmap.matrix.slice(0, 15).map(function(t) {
+      return { test: t.test, count: t.total || 0 };
+    });
+  } else if (weekly && weekly.topTests && weekly.topTests.length > 0) {
+    tests = weekly.topTests.slice(0, 15);
+  }
+
+  if (tests.length === 0) {
+    wrap.appendChild(emptyBox('No test data yet.'));
+    return;
+  }
+
+  var maxCount = Math.max.apply(null, tests.map(function(t) { return t.count; })) || 1;
+  var list = el('div', { className: 'hbar-list' });
+
+  tests.forEach(function(t) {
+    var pct = Math.round((t.count / maxCount) * 100);
+    list.appendChild(el('div', { className: 'hbar-row' }, [
+      el('div', { className: 'hbar-label', title: t.test }, t.test),
+      el('div', { className: 'hbar-track' }, [
+        el('div', { className: 'hbar-fill', style: 'width:' + pct + '%' })
+      ]),
+      el('div', { className: 'hbar-count' }, fmt(t.count))
+    ]));
+  });
+
+  wrap.appendChild(list);
+}
+
+function populateGaps(gapsData) {
+  var wrap = document.getElementById('card-gaps');
+  if (!wrap) return;
+  wrap.textContent = '';
+  wrap.appendChild(el('div', { className: 'card-title' }, [
+    document.createTextNode('Demand Gaps (Unresolved)'),
+    gapsData && gapsData.gapRate ? el('span', { className: 'badge', textContent: fmtPct(gapsData.gapRate) + ' gap rate' }) : null
+  ]));
+
+  var gaps = (gapsData && gapsData.gaps) || [];
+
+  if (gaps.length === 0) {
+    wrap.appendChild(emptyBox('No unresolved demand gaps.'));
+    return;
+  }
+
+  var table = el('table', { className: 'data-table' });
+  var thead = el('thead');
+  thead.appendChild(el('tr', null, [
+    el('th', { textContent: 'Test' }),
+    el('th', { className: 'num', textContent: 'Count' }),
+    el('th', { textContent: 'Cities' })
+  ]));
+  table.appendChild(thead);
+
+  var tbody = el('tbody');
+  gaps.slice(0, 20).forEach(function(g) {
+    var isHigh = g.count >= 5;
+    var tr = el('tr', { className: isHigh ? 'gap-high' : '' });
+    tr.appendChild(el('td', { textContent: g.test }));
+    tr.appendChild(el('td', { className: 'num', textContent: fmt(g.count) }));
+    var citiesStr = Array.isArray(g.cities) ? g.cities.join(', ') : (g.cities || '--');
+    tr.appendChild(el('td', { className: 'gap-cities', textContent: citiesStr }));
+    tbody.appendChild(tr);
+  });
+
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+}
+
+// ---- Content Gaps (Guide) + Feature Usage row ----
+
+function renderGuideUsageSection(root) {
+  var sec = el('div', { className: 'section' });
+  sec.appendChild(el('div', { className: 'section-title' }, 'Guide & Feature Usage'));
+  var row = el('div', { className: 'two-col' });
+  row.appendChild(el('div', { className: 'card', id: 'card-guide-gaps' }, [
+    el('div', { className: 'card-title' }, 'Content Gaps (Guide)'),
+    spinner()
+  ]));
+  row.appendChild(el('div', { className: 'card', id: 'card-usage' }, [
+    el('div', { className: 'card-title' }, 'Feature Usage'),
+    spinner()
+  ]));
+  sec.appendChild(row);
+  root.appendChild(sec);
+}
+
+function populateGuideGaps(daily) {
+  var wrap = document.getElementById('card-guide-gaps');
+  if (!wrap) return;
+  wrap.textContent = '';
+  wrap.appendChild(el('div', { className: 'card-title' }, 'Content Gaps (Guide)'));
+
+  var topGaps = []; // guide search removed in slim-v2
+
+  if (topGaps.length === 0) {
+    wrap.appendChild(emptyBox('No content gaps recorded today.'));
+    return;
+  }
+
+  var table = el('table', { className: 'data-table' });
+  var thead = el('thead');
+  thead.appendChild(el('tr', null, [
+    el('th', { textContent: 'Query' }),
+    el('th', { className: 'num', textContent: 'Count' }),
+    el('th', { className: 'num', textContent: 'Best Score' })
+  ]));
+  table.appendChild(thead);
+
+  var tbody = el('tbody');
+  topGaps.slice(0, 15).forEach(function(g) {
+    var tr = el('tr');
+    tr.appendChild(el('td', { textContent: g.query || g.test || g }));
+    tr.appendChild(el('td', { className: 'num', textContent: fmt(g.count || 1) }));
+    tr.appendChild(el('td', { className: 'num', textContent: g.score != null ? g.score.toFixed(2) : '--' }));
+    tbody.appendChild(tr);
+  });
+
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+}
+
+function populateUsage(perf) {
+  var wrap = document.getElementById('card-usage');
+  if (!wrap) return;
+  wrap.textContent = '';
+  wrap.appendChild(el('div', { className: 'card-title' }, 'Feature Usage'));
+
+  if (!perf) {
+    wrap.appendChild(emptyBox('No performance data available.'));
+    return;
+  }
+
+  var grid = el('div', { className: 'usage-grid' });
+
+  // Pipeline success/error
+  var tool = perf.tool || {};
+  var totalPipeline = (tool.success || 0) + (tool.error || 0);
+  var successRate = totalPipeline > 0 ? Math.round(((tool.success || 0) / totalPipeline) * 100) : 0;
+  var errorRate = totalPipeline > 0 ? 100 - successRate : 0;
+
+  grid.appendChild(usageCard('Pipeline Success', fmtPct(successRate), fmt(tool.success || 0) + ' / ' + fmt(totalPipeline) + ' runs', successRate, 'green'));
+  grid.appendChild(usageCard('Pipeline Errors', fmtPct(errorRate), fmt(tool.error || 0) + ' failures', errorRate, 'red'));
+
+  // Workflow items
+  var wf = perf.workflow || {};
+  grid.appendChild(usageCard('Copy for OMS', fmt(wf.copyForOms || 0), 'agent-initiated copies', null, null));
+  grid.appendChild(usageCard('OMS Checks', fmt(wf.omsChecks || wf.guideSearch || 0), 'booking checks run', null, null));
+  grid.appendChild(usageCard('Outcomes Tagged', fmt(wf.outcomeTagged || 0), 'conversations tagged', null, null));
+
+  // Demand gaps summary
+  var dg = perf.demandGaps || {};
+  var unresolved = Array.isArray(dg.unresolved) ? dg.unresolved.length : 0;
+  var unavailable = Array.isArray(dg.unavailable) ? dg.unavailable.length : 0;
+  grid.appendChild(usageCard('Unresolved Tests', fmt(unresolved), fmt(unavailable) + ' unavailable', null, null));
+
+  wrap.appendChild(grid);
+}
+
+function usageCard(label, value, sub, barPct, barColor) {
+  var children = [
+    el('div', { className: 'usage-item-label' }, label),
+    el('div', { className: 'usage-item-value' }, value),
+    sub ? el('div', { className: 'usage-item-sub' }, sub) : null
+  ];
+
+  if (barPct != null && barColor) {
+    children.push(el('div', { className: 'usage-bar-track' }, [
+      el('div', { className: 'usage-bar-fill ' + barColor, style: 'width:' + Math.min(barPct, 100) + '%' })
+    ]));
+  }
+
+  return el('div', { className: 'usage-item' }, children);
+}
+
+// ---- Timing Metrics ----
+
+function renderTimingSection(root) {
+  var sec = el('div', { className: 'section' });
+  sec.appendChild(el('div', { className: 'section-title' }, 'Performance Timing'));
+  sec.appendChild(el('div', { className: 'card', id: 'card-timing' }, [
+    el('div', { className: 'card-title' }, 'Pipeline Latency'),
+    spinner()
+  ]));
+  root.appendChild(sec);
+}
+
+function populateTiming(perf) {
+  var wrap = document.getElementById('card-timing');
+  if (!wrap) return;
+  wrap.textContent = '';
+  wrap.appendChild(el('div', { className: 'card-title' }, 'Pipeline Latency'));
+
+  var timing = (perf && perf.timing) || {};
+  var avg = timing.avg || 0;
+  var p50 = timing.p50 || 0;
+  var p95 = timing.p95 || 0;
+
+  if (!avg && !p50 && !p95) {
+    wrap.appendChild(emptyBox('No timing data recorded.'));
+    return;
+  }
+
+  var maxMs = Math.max(avg, p50, p95, 1);
+  var items = [
+    { label: 'Avg', ms: avg },
+    { label: 'P50', ms: p50 },
+    { label: 'P95', ms: p95 }
+  ];
+
+  var group = el('div', { className: 'timing-group' });
+
+  items.forEach(function(item) {
+    var pct = Math.round((item.ms / maxMs) * 100);
+    var cls = timingClass(item.ms);
+
+    group.appendChild(el('div', { className: 'timing-row' }, [
+      el('div', { className: 'timing-label' }, item.label),
+      el('div', { className: 'timing-bar-wrap' }, [
+        el('div', { className: 'timing-bar ' + cls, style: 'width:' + Math.max(pct, 8) + '%' }, fmtMs(item.ms))
+      ])
+    ]));
+  });
+
+  wrap.appendChild(group);
+}
+
+// ---- Agent Effectiveness ----
+
+function renderAgentSection(root) {
+  var sec = el('div', { className: 'section' });
+  sec.appendChild(el('div', { className: 'section-title' }, 'Agent Effectiveness'));
+  sec.appendChild(el('div', { className: 'card', id: 'card-agents' }, [
+    el('div', { className: 'card-title' }, [
+      document.createTextNode('Per-Agent Performance'),
+      el('span', { className: 'badge', textContent: 'sortable' })
+    ]),
+    spinner()
+  ]));
+  root.appendChild(sec);
+}
+
+function populateAgents(agentData) {
+  var wrap = document.getElementById('card-agents');
+  if (!wrap) return;
+  wrap.textContent = '';
+  wrap.appendChild(el('div', { className: 'card-title' }, [
+    document.createTextNode('Per-Agent Performance'),
+    el('span', { className: 'badge', textContent: 'sortable' })
+  ]));
+
+  var agents = (agentData && agentData.agents) || [];
+
+  if (agents.length === 0) {
+    wrap.appendChild(emptyBox('No agent data available for this period.'));
+    return;
+  }
+
+  var columns = [
+    { key: 'agentName', label: 'Agent', numeric: false },
+    { key: 'conversations', label: 'Conversations', numeric: true },
+    { key: 'booked', label: 'Booked', numeric: true },
+    { key: 'conversionRate', label: 'Conversion %', numeric: true },
+    { key: 'avgCart', label: 'Avg Cart', numeric: true }
+  ];
+
+  var sortKey = state.sortState.agent_key || 'conversations';
+  var sortDir = state.sortState.agent_dir || 'desc';
+
+  agents.sort(function(a, b) {
+    var va = a[sortKey], vb = b[sortKey];
+    if (typeof va === 'string') return sortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+    return sortDir === 'asc' ? (va || 0) - (vb || 0) : (vb || 0) - (va || 0);
+  });
+
+  var table = el('table', { className: 'data-table' });
+  var thead = el('thead');
+  var headerRow = el('tr');
+
+  columns.forEach(function(col) {
+    var thClass = '';
+    if (sortKey === col.key) thClass = sortDir === 'asc' ? 'sorted-asc' : 'sorted-desc';
+    var th = el('th', {
+      className: thClass + (col.numeric ? ' num' : ''),
+      textContent: col.label,
+      onClick: function() {
+        if (state.sortState.agent_key === col.key) {
+          state.sortState.agent_dir = state.sortState.agent_dir === 'asc' ? 'desc' : 'asc';
+        } else {
+          state.sortState.agent_key = col.key;
+          state.sortState.agent_dir = 'desc';
+        }
+        populateAgents(agentData);
+      }
+    });
+    headerRow.appendChild(th);
+  });
+
+  thead.appendChild(headerRow);
+  table.appendChild(thead);
+
+  var tbody = el('tbody');
+  agents.forEach(function(a) {
+    var tr = el('tr');
+    tr.appendChild(el('td', { textContent: a.agentName || a.agentId || '--' }));
+    tr.appendChild(el('td', { className: 'num', textContent: fmt(a.conversations) }));
+    tr.appendChild(el('td', { className: 'num', textContent: fmt(a.booked) }));
+
+    var cvrTd = el('td', { className: 'num' });
+    cvrTd.appendChild(el('span', {
+      className: 'cvr-badge ' + cvrClass(a.conversionRate),
+      textContent: fmtPct(a.conversionRate)
+    }));
+    tr.appendChild(cvrTd);
+
+    tr.appendChild(el('td', { className: 'num', textContent: fmtRupee(a.avgCart) }));
+    tbody.appendChild(tr);
+  });
+
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+}
+
+// ---- Build Page ----
+
+function buildPage() {
+  var root = document.getElementById('app');
+  root.textContent = '';
+
+  renderHeader(root);
+  renderKPISection(root);
+  renderFunnelSection(root);
+  renderCitySection(root);
+  renderTestsGapsSection(root);
+  renderGuideUsageSection(root);
+  renderTimingSection(root);
+  renderAgentSection(root);
+}
+
+// ---- Data Loading ----
+
+function loadSection(containerId, fetchFn) {
+  return fetchFn().catch(function(err) {
+    var container = document.getElementById(containerId);
+    if (container) {
+      // Remove spinner, append error
+      var spinners = container.querySelectorAll('.spinner-wrap');
+      for (var i = 0; i < spinners.length; i++) spinners[i].remove();
+      container.appendChild(errorBox(err.message));
+    }
+    return null;
+  });
+}
+
+function loadAll() {
+  buildPage();
+
+  var days = state.period;
+
+  // Fire all requests in parallel
+  var pDaily = loadSection('kpi-grid', function() { return api('daily'); });
+  var pWeekly = loadSection('kpi-grid', function() { return api('weekly', days); });
+  var pFunnel = loadSection('card-funnel', function() { return api('funnel', days); });
+  var pGaps = loadSection('card-gaps', function() { return api('demand-gaps', days); });
+  var pHeatmap = loadSection('card-tests', function() { return api('demand-heatmap', days); });
+  var pNonConv = loadSection('card-ncr', function() { return api('non-conversion', days); });
+  var pPerf = loadSection('card-usage', function() { return api('agent-performance', days); });
+  var pAgents = loadSection('card-agents', function() { return api('agent-effectiveness', days); });
+
+  // KPI needs daily + weekly + funnel
+  Promise.all([pDaily, pWeekly, pFunnel]).then(function(results) {
+    populateKPI(results[0], results[1], results[2]);
+  });
+
+  // Funnel visualization
+  Promise.all([pFunnel, pWeekly]).then(function(results) {
+    populateFunnel(results[0], results[1]);
+  });
+
+  // Non-conversion reasons
+  Promise.all([pFunnel, pWeekly, pNonConv]).then(function(results) {
+    populateNonConversion(results[0], results[1], results[2]);
+  });
+
+  // City table
+  Promise.all([pFunnel, pWeekly]).then(function(results) {
+    populateCity(results[0], results[1]);
+  });
+
+  // Top tests
+  Promise.all([pWeekly, pHeatmap]).then(function(results) {
+    populateTopTests(results[0], results[1]);
+  });
+
+  // Demand gaps
+  pGaps.then(function(data) {
+    populateGaps(data);
+  });
+
+  // Guide content gaps
+  pDaily.then(function(data) {
+    populateGuideGaps(data);
+  });
+
+  // Feature usage
+  pPerf.then(function(data) {
+    populateUsage(data);
+  });
+
+  // Timing
+  pPerf.then(function(data) {
+    populateTiming(data);
+  });
+
+  // Agent effectiveness
+  pAgents.then(function(data) {
+    populateAgents(data);
+  });
+
+  // Update refresh indicator
+  state.lastRefresh = new Date();
+  updateRefreshTs();
+
+  // Schedule next auto-refresh
+  if (state.refreshTimer) clearInterval(state.refreshTimer);
+  state.refreshTimer = setInterval(function() {
+    loadAll();
+  }, 60000);
+}
+
+function updateRefreshTs() {
+  var el = document.getElementById('refresh-ts');
+  if (el && state.lastRefresh) {
+    var hh = String(state.lastRefresh.getHours()).padStart(2, '0');
+    var mm = String(state.lastRefresh.getMinutes()).padStart(2, '0');
+    var ss = String(state.lastRefresh.getSeconds()).padStart(2, '0');
+    el.textContent = 'Updated ' + hh + ':' + mm + ':' + ss;
+  }
+}
+
+// ---- Init ----
+
+buildPage();
+loadAll();
+
+// Tick the refresh timestamp every second for freshness indication
+setInterval(function() {
+  updateRefreshTs();
+}, 10000);
+
+</script>
+</body>
+</html>

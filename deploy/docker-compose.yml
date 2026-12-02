@@ -1,0 +1,36 @@
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: copilot-api
+    restart: unless-stopped
+    env_file: .env.production
+    ports:
+      - "127.0.0.1:3005:3002"
+    volumes:
+      - ./credentials:/app/credentials:ro
+      - ./data:/app/data
+    networks:
+      - default
+      - proxy-net
+
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+    container_name: copilot-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8082:80"
+    volumes:
+      - ./extension-dist:/usr/share/nginx/extension:ro
+    depends_on:
+      - api
+    networks:
+      - default
+      - proxy-net
+
+networks:
+  proxy-net:
+    external: true
