@@ -1,5 +1,7 @@
 # Support AI Agent Copilot — Chrome MV3 Sidepanel + Bundle Optimizer
 
+[![Start](https://github.com/mohan-n-swamy/agent-copilot-public/actions/workflows/start.yml/badge.svg)](https://github.com/mohan-n-swamy/agent-copilot-public/actions/workflows/start.yml)
+
 A Manifest V3 Chrome Sidepanel Extension and TypeScript/Express backend copilot for live customer support and inside-sales agents across Chatwoot, Freshchat, and Zendesk — combining active-conversation extraction, deterministic minimum-cost SKU/bundle optimization, SOP guidebook lookup, and quote-to-booking analytics.
 
 ![Support AI Agent Copilot — Chrome MV3 Sidepanel + Bundle Optimizer Overview](docs/screens/overview.png)
