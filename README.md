@@ -18,18 +18,15 @@ Live chat agents lose minutes per conversation switching tabs between the helpde
 - **SOP Guidebook & Analytics Dashboard (`src/web/dashboard.html`):** Real-time SOP search plus quote-to-booking outcome attribution.
 - **23 Automated Vitest Suites / 295 Tests (`tests/matching/`):** Comprehensive regression tests for optimizer math, synonym collisions, quantity scaling, and reconciliation.
 
-## Quickstart (Under 5 Minutes)
+## Quickstart
 
 ```bash
-git clone https://github.com/mohan-n-swamy/agent-copilot-public.git
-cd agent-copilot-public
-cp .env.example .env
-npm install
-npm run configure:manifest          # injects HELPDESK_ORIGIN into src/extension/manifest.json
-npm test                            # runs all 23 Vitest matching & optimizer suites (295 tests)
-npm run dev                         # starts backend + dashboard on http://localhost:3002
-# Load src/extension/ via chrome://extensions -> Developer Mode -> Load unpacked
+git clone https://github.com/mohan-n-swamy/agent-copilot-public.git && cd agent-copilot-public && make start
 ```
+
+When it works, you see `Manifest verified`, `Health check: {"ok":true,...}`, and `23 passed` Vitest suites (`286 passed` tests).
+
+Prerequisites: Node.js 20+, `npm`, `make`.
 
 ## Configure for Your Organization
 
