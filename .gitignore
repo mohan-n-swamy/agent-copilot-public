@@ -3,6 +3,7 @@
 !.env.example
 !.env.template
 node_modules/
+.npm-cache/
 __pycache__/
 *.pyc
 .pytest_cache/

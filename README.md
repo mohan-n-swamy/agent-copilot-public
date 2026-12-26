@@ -1,5 +1,7 @@
 # Support AI Agent Copilot — Chrome MV3 Sidepanel + Bundle Optimizer
 
+[![Start](https://github.com/mohan-n-swamy/agent-copilot-public/actions/workflows/start.yml/badge.svg)](https://github.com/mohan-n-swamy/agent-copilot-public/actions/workflows/start.yml)
+
 A Manifest V3 Chrome Sidepanel Extension and TypeScript/Express backend copilot for live customer support and inside-sales agents across Chatwoot, Freshchat, and Zendesk — combining active-conversation extraction, deterministic minimum-cost SKU/bundle optimization, SOP guidebook lookup, and quote-to-booking analytics.
 
 ![Support AI Agent Copilot — Chrome MV3 Sidepanel + Bundle Optimizer Overview](docs/screens/overview.png)
@@ -16,20 +18,21 @@ Live chat agents lose minutes per conversation switching tabs between the helpde
 - **Declarative Multi-Helpdesk Selector Profiles (`config/selectors.json`):** Ready-to-use DOM mappings for Chatwoot, Freshchat, Zendesk, plus `demo/mock-helpdesk.html`.
 - **Deterministic Set-Cover Bundle Optimizer (`src/server/matching/`):** Synonym canonicalization, condition-watchlist filtering, <=20% bonus-item cap, and minimum-price combination solver.
 - **SOP Guidebook & Analytics Dashboard (`src/web/dashboard.html`):** Real-time SOP search plus quote-to-booking outcome attribution.
-- **23 Automated Vitest Suites / 295 Tests (`tests/matching/`):** Comprehensive regression tests for optimizer math, synonym collisions, quantity scaling, and reconciliation.
+- **23 Automated Vitest Suites / 286 Tests (`tests/matching/`):** Comprehensive regression tests for optimizer math, synonym collisions, quantity scaling, and reconciliation.
 
-## Quickstart (Under 5 Minutes)
+## Quickstart
 
 ```bash
-git clone https://github.com/mohan-n-swamy/agent-copilot-public.git
-cd agent-copilot-public
-cp .env.example .env
-npm install
-npm run configure:manifest          # injects HELPDESK_ORIGIN into src/extension/manifest.json
-npm test                            # runs all 23 Vitest matching & optimizer suites (295 tests)
-npm run dev                         # starts backend + dashboard on http://localhost:3002
-# Load src/extension/ via chrome://extensions -> Developer Mode -> Load unpacked
+git clone https://github.com/mohan-n-swamy/agent-copilot-public.git && cd agent-copilot-public && make start
 ```
+
+When it works, you see `Manifest verified`, `Health check: {"ok":true,...}`, and `23 passed` Vitest suites (`286 passed` tests).
+
+Prerequisites: Node.js 20+, `npm`, `make`.
+
+Next:
+- Run `npm run dev` to start the backend and dashboard on `http://localhost:3002`.
+- Load `src/extension/` in Chrome via `chrome://extensions` -> Developer Mode -> Load unpacked.
 
 ## Configure for Your Organization
 
